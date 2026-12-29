@@ -821,6 +821,7 @@
           <button type="button" class="filter-pill" data-action="cellar-status-filter" data-status="미개봉">미개봉 (0)</button>
           <button type="button" class="filter-pill" data-action="cellar-status-filter" data-status="개봉">개봉 (0)</button>
           <button type="button" class="filter-pill" data-action="cellar-status-filter" data-status="바틀킬">바틀킬 (0)</button>
+          <button type="button" id="btnFilterUnpriced" class="filter-pill" data-action="cellar-unpriced-toggle">추정가 미등록 (0)</button>
         </div>
       </div>
 
@@ -947,6 +948,23 @@
       <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">
         자주 쓰는 증류소 이름을 등록하고 정리하세요. 인라인에서 이름을 바꾼 뒤 <strong>저장</strong>을 누르면 <strong>My Whisky</strong>의 해당 보틀들도 일괄 변경됩니다.
       </p>
+
+      <div class="card-soft" style="margin-bottom:12px; border-color:var(--border-hi);">
+        <div style="font-size:0.8rem; font-weight:700; color:var(--accent-hi); margin-bottom:8px;">증류소 일괄 변경</div>
+        <div class="grid-2" style="margin-bottom:8px; gap:8px;">
+          <div>
+            <label class="fld" for="distBulkFrom">변경할 기존 증류소</label>
+            <select id="distBulkFrom" class="select" style="padding:7px 10px; font-size:0.82rem;">
+              <option value="">기존 증류소 선택...</option>
+            </select>
+          </div>
+          <div>
+            <label class="fld" for="distBulkTo">새 증류소명 (직접 입력/선택)</label>
+            <input id="distBulkTo" class="input" type="text" list="distilleryDatalist" placeholder="예: The Macallan" style="padding:7px 10px; font-size:0.82rem;" />
+          </div>
+        </div>
+        <button type="button" class="btn btn-soft btn-sm" style="width:100%;" data-action="dist-bulk-apply">일괄 변경 적용</button>
+      </div>
 
       <div style="display:flex; gap:8px; margin-bottom:10px;">
         <input id="distAddInput" class="input" type="text" placeholder="새 증류소명 (예: The Macallan, Kavalan)" />
@@ -1475,6 +1493,17 @@
           if (!wrap) return;
           var counts = getDistilleryCounts();
           var list = getAllKnownDistilleries();
+          var bulkFrom = $('distBulkFrom');
+          if (bulkFrom) {
+            var bulkOpts = list.slice();
+            if (counts['기타 / 미분류']) bulkOpts.push('기타 / 미분류');
+            var prevFrom = bulkFrom.value;
+            bulkFrom.innerHTML = '<option value="">기존 증류소 선택...</option>' +
+              bulkOpts.map(function (name) {
+                var cnt = counts[name.toLowerCase()] || 0;
+                return '<option value="' + esc(name) + '"' + (prevFrom === name ? ' selected' : '') + '>' + esc(name) + ' (' + cnt + '병)</option>';
+              }).join('');
+          }
           $('distListCount').textContent = '총 ' + list.length + '개 증류소';
           if (!list.length) {
             wrap.innerHTML = '<div class="empty-state" style="padding:20px; font-size:0.84rem;">등록된 증류소가 없습니다. 위에서 추가하거나 [보틀에서 자동 불러오기]를 눌러보세요.</div>';
@@ -1502,6 +1531,7 @@
           cellarViewMode: 'grouped',
           cellarDistFilter: '',
           cellarStatusFilter: '',
+          cellarUnpricedOnly: false,
           resetConfirmCellar: false,
           resetConfirmApi: false
         };
@@ -2371,11 +2401,15 @@
             return true;
           });
           var statusCounts = { '': 0, '미개봉': 0, '개봉': 0, '바틀킬': 0 };
+          var unpricedQty = 0;
           distScoped.forEach(function (b) {
             var q = Math.max(1, Number(b.qty) || 1);
             statusCounts[''] += q;
             if (statusCounts.hasOwnProperty(b.status)) {
               statusCounts[b.status] += q;
+            }
+            if (getUnitPrice(b) <= 0) {
+              unpricedQty += q;
             }
           });
 
@@ -2386,6 +2420,13 @@
             var sLabel = sKey === '' ? '전체' : sKey;
             stPills[sp].textContent = sLabel + ' (' + (statusCounts[sKey] || 0) + ')';
             stPills[sp].classList.toggle('active', sKey === state.cellarStatusFilter);
+          }
+
+          /* Sync Unpriced Filter Pill */
+          var unpBtn = $('btnFilterUnpriced');
+          if (unpBtn) {
+            unpBtn.textContent = '추정가 미등록 (' + unpricedQty + ')';
+            unpBtn.classList.toggle('active', state.cellarUnpricedOnly);
           }
 
           /* Populate Distillery Filter Dropdown */
@@ -2414,6 +2455,7 @@
           /* Apply Filters */
           var filtered = distScoped.filter(function (b) {
             if (state.cellarStatusFilter && b.status !== state.cellarStatusFilter) return false;
+            if (state.cellarUnpricedOnly && getUnitPrice(b) > 0) return false;
             return true;
           });
 
@@ -2427,6 +2469,7 @@
               fVal += getUnitPrice(b) * q;
             });
             var activeLabel = state.cellarStatusFilter ? state.cellarStatusFilter : '전체';
+            if (state.cellarUnpricedOnly) activeLabel += ' · 추정가 미등록';
             var distPrefix = state.cellarDistFilter ? '[' + esc(state.cellarDistFilter) + '] ' : '';
             sumEl.innerHTML =
               '<span>' + distPrefix + '<strong style="color:var(--accent-hi);">' + esc(activeLabel) + '</strong> 선택: ' +
@@ -2507,33 +2550,74 @@
               break;
             case 'open-api-modal':
               $('apiKeyInput').value = getApiKey();
-              setBanner('apiTestBanner', '');
               populateFxInputs();
-              setBanner('fxSaveBanner', '');
-              state.resetConfirmApi = false;
               renderResetControl('apiResetWrap', 'resetConfirmApi');
               openModal('api-modal');
               break;
             case 'fx-save': {
               var nextRates = { KRW: 1 };
               ['TWD', 'USD', 'JPY', 'GBP', 'EUR', 'HKD'].forEach(function (cur) {
-                var v = Number($('fxRate' + cur).value);
+                var el = $('fxRate' + cur);
+                var v = el ? Number(el.value) : 0;
                 nextRates[cur] = (isFinite(v) && v > 0) ? v : DEFAULT_FX_RATES[cur];
               });
               saveFxRates(nextRates);
-              updateEditFxPreview();
-              setBanner('fxSaveBanner', '환율 설정이 저장되었습니다.', 'ok');
-              toast('환율 설정 저장 완료');
-              break;
-            }
-            case 'fx-reset': {
-              saveFxRates(DEFAULT_FX_RATES);
               populateFxInputs();
               updateEditFxPreview();
-              setBanner('fxSaveBanner', '2026.12.29 기본 환율로 복원되었습니다.', 'ok');
-              toast('기본 환율 복원 완료');
+              setBanner('fxSaveBanner', '환율 설정이 저장되었습니다.', 'ok');
+              toast('환율 저장 완료');
               break;
             }
+            case 'fx-reset':
+              saveFxRates(Object.assign({}, DEFAULT_FX_RATES));
+              populateFxInputs();
+              updateEditFxPreview();
+              setBanner('fxSaveBanner', '2026.12.29 기본 환율로 복원했습니다.', 'ok');
+              toast('기본 환율 복원 완료');
+              break;
+            case 'dist-add': {
+              var addVal = ($('distAddInput').value || '').trim();
+              if (!addVal) { toast('추가할 증류소명을 입력하세요.', true); return; }
+              ensureDistilleryInManaged(addVal);
+              $('distAddInput').value = '';
+              renderDistilleryModal();
+              syncDistilleryPickerControls();
+              renderCellars();
+              toast('"' + addVal + '" 증류소를 추가했습니다.');
+              break;
+            }
+            case 'dist-bulk-apply': {
+              var fromName = ($('distBulkFrom').value || '').trim();
+              var toName = ($('distBulkTo').value || '').trim();
+              if (!fromName) { toast('변경할 기존 증류소를 선택하세요.', true); return; }
+              if (!toName) { toast('새 증류소명을 입력하세요.', true); return; }
+              var fromLow = fromName.toLowerCase();
+              var changedCnt = 0;
+              cellars.forEach(function (b) {
+                var bDist = String(b.distillery || '').trim().toLowerCase();
+                var bNorm = normalizeDistillery(b).toLowerCase();
+                if (bDist === fromLow || bNorm === fromLow) {
+                  b.distillery = toName;
+                  b.spec = [toName, b.ageOrYear].filter(Boolean).join(' / ');
+                  changedCnt++;
+                }
+              });
+              ensureDistilleryInManaged(toName);
+              safeWriteJson(KEYS.CELLARS, cellars);
+              if (state.cellarDistFilter && state.cellarDistFilter.toLowerCase() === fromLow) {
+                state.cellarDistFilter = toName;
+              }
+              $('distBulkTo').value = '';
+              renderDistilleryModal();
+              syncDistilleryPickerControls();
+              renderCellars();
+              toast('"' + fromName + '" → "' + toName + '" 일괄 변경 완료 (보틀 ' + changedCnt + '종)');
+              break;
+            }
+            case 'open-distillery-modal':
+              renderDistilleryModal();
+              openModal('distillery-modal');
+              break;
             case 'dist-sync-bottles': {
               var beforeCnt = distilleries.length;
               cellars.forEach(function (b) {
@@ -2835,6 +2919,10 @@
               break;
             case 'cellar-status-filter':
               state.cellarStatusFilter = btn.getAttribute('data-status') || '';
+              renderCellars();
+              break;
+            case 'cellar-unpriced-toggle':
+              state.cellarUnpricedOnly = !state.cellarUnpricedOnly;
               renderCellars();
               break;
             case 'edit-bottle-open':
