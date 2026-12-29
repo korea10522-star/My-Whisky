@@ -919,9 +919,6 @@
         <div id="editFxPreview" style="margin-top:6px; font-size:0.78rem; color:var(--accent-hi); font-weight:600;"></div>
         <div id="editPriceBasisBadge" style="margin-top:4px; font-size:0.74rem; color:var(--muted);">적용 기준: 미입력</div>
       </div>
-        </div>
-        <div id="editPriceBasisBadge" style="margin-top:6px; font-size:0.74rem; color:var(--muted);">적용 기준: 미입력</div>
-      </div>
 
       <div style="margin-bottom:10px;">
         <label class="fld" for="editDescription">위스키 설명 &amp; 특징</label>
@@ -1041,7 +1038,8 @@
       document.addEventListener('DOMContentLoaded', function () {
         /* ---------- Constants ---------- */
         var KEYS = {
-          CELLARS: 'dram_archive_cellars_v1',
+          CELLARS: 'dram_archive_cellars',
+          LEGACY_CELLARS: ['dram_archive_cellars_v1', '선용보관함', 'my_whisky_cellars', 'whisky_cellar_data'],
           DISTILLERIES: 'dram_archive_distilleries',
           FX_RATES: 'dram_archive_fx_rates',
           API_KEY: 'dram_archive_gemini_api_key',
@@ -1265,11 +1263,113 @@
         }
         function safeClearAll() {
           safeRemoveItem(KEYS.CELLARS);
+          KEYS.LEGACY_CELLARS.forEach(function (k) { safeRemoveItem(k); });
           safeRemoveItem(KEYS.DISTILLERIES);
           safeRemoveItem(KEYS.FX_RATES);
           safeRemoveItem('dram_archive_meetings_v1');
           safeRemoveItem(KEYS.API_KEY);
           safeRemoveItem(KEYS.API_MODEL);
+        }
+
+        function getApiKey() {
+          return safeGetItem(KEYS.API_KEY).trim();
+        }
+        function getSavedModel() {
+          var m = safeGetItem(KEYS.API_MODEL).trim();
+          if (!m || m === 'gemini-2.5-flash') return DEFAULT_MODEL;
+          return m;
+        }
+
+        function normalizeStoredBottle(x) {
+          if (!x || !x.name) return null;
+          var dom = parseKrwNumber(x.domesticPriceKrw);
+          var tw = parseKrwNumber(x.taiwanPriceKrw);
+          var frn = parseKrwNumber(x.foreignPriceKrw);
+          var df = parseKrwNumber(x.dutyFreePriceKrw);
+          var rule = pickEstimatedPriceByRule({
+            name: x.name,
+            distillery: x.distillery || x.spec,
+            domesticPriceKrw: dom,
+            taiwanPriceKrw: tw,
+            foreignPriceKrw: frn,
+            dutyFreePriceKrw: df
+          });
+          var est = parseKrwNumber(x.estimatedPriceKrw || x.purchasePrice || x.price) || rule.price;
+          var st = x.status === '완음' ? '바틀킬' : x.status;
+          if (STATUS_CYCLE.indexOf(st) === -1) st = '미개봉';
+          var dist = String(x.distillery || '').trim();
+          return {
+            id: x.id || uid('c'),
+            name: String(x.name).trim(),
+            distillery: dist,
+            ageOrYear: String(x.ageOrYear || '').trim(),
+            spec: String(x.spec || [dist, x.ageOrYear].filter(Boolean).join(' / ')).trim(),
+            description: String(x.description || '').trim(),
+            notes: String(x.notes || '').trim(),
+            qty: Math.max(1, Number(x.qty) || 1),
+            status: st,
+            vault: DEFAULT_VAULT,
+            domesticPriceKrw: dom,
+            taiwanPriceKrw: tw,
+            foreignPriceKrw: frn,
+            dutyFreePriceKrw: df,
+            estimatedPriceKrw: est,
+            inputCurrency: x.inputCurrency || 'KRW',
+            inputPriceOriginal: Number(x.inputPriceOriginal) > 0 ? Number(x.inputPriceOriginal) : est,
+            priceBasis: x.priceBasis || (rule.price > 0 ? rule.basis : (est > 0 ? '직접 입력' : '미입력')),
+            purchasePrice: est,
+            price: est
+          };
+        }
+
+        function loadCellarsSafely() {
+          var current = safeReadJson(KEYS.CELLARS, null);
+          if (Array.isArray(current) && current.length > 0) {
+            return current.map(normalizeStoredBottle).filter(Boolean);
+          }
+          var migrated = [];
+          KEYS.LEGACY_CELLARS.forEach(function (lk) {
+            if (migrated.length > 0) return;
+            var legacyData = safeReadJson(lk, null);
+            var arr = null;
+            if (Array.isArray(legacyData)) {
+              arr = legacyData;
+            } else if (legacyData && Array.isArray(legacyData.items)) {
+              arr = legacyData.items;
+            } else if (legacyData && legacyData.cellars && typeof legacyData.cellars === 'object') {
+              arr = [];
+              Object.keys(legacyData.cellars).forEach(function (ck) {
+                if (Array.isArray(legacyData.cellars[ck])) arr = arr.concat(legacyData.cellars[ck]);
+              });
+            }
+            if (arr && arr.length > 0) {
+              migrated = arr.map(normalizeStoredBottle).filter(Boolean);
+            }
+          });
+          if (migrated.length > 0) {
+            safeWriteJson(KEYS.CELLARS, migrated);
+            return migrated;
+          }
+          return Array.isArray(current) ? current.map(normalizeStoredBottle).filter(Boolean) : [];
+        }
+
+        var cellars = loadCellarsSafely();
+        var rawDist = safeReadJson(KEYS.DISTILLERIES, []);
+        var distilleries = Array.isArray(rawDist) ? rawDist.filter(function (d) { return typeof d === 'string' && d.trim(); }) : [];
+
+        function saveDistilleries() {
+          safeWriteJson(KEYS.DISTILLERIES, distilleries);
+        }
+
+        function ensureDistilleryInManaged(name) {
+          var clean = String(name || '').trim();
+          if (!clean || clean === '기타 / 미분류') return;
+          var low = clean.toLowerCase();
+          var exists = distilleries.some(function (d) { return String(d).trim().toLowerCase() === low; });
+          if (!exists) {
+            distilleries.push(clean);
+            saveDistilleries();
+          }
         }
 
         /* ---------- FX Rates Helpers ---------- */
