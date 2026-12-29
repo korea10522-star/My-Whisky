@@ -901,9 +901,24 @@
             <input id="editDutyFreePrice" class="input" type="number" min="0" step="1000" placeholder="0" />
           </div>
           <div>
-            <label class="fld" for="editEstimatedPrice">최종 추정가 (KRW)</label>
-            <input id="editEstimatedPrice" class="input" type="number" min="0" step="1000" placeholder="0" style="border-color:var(--border-hi);" />
+            <label class="fld" for="editEstimatedPrice">최종 추정가 (직접 입력)</label>
+            <div style="display:flex; gap:6px;">
+              <select id="editInputCurrency" class="select" style="width:108px; flex-shrink:0; padding:8px 6px; font-size:0.8rem;" aria-label="입력 통화 선택">
+                <option value="KRW">KRW 원</option>
+                <option value="TWD">TWD 대만달러</option>
+                <option value="USD">USD 달러</option>
+                <option value="JPY">JPY 엔화</option>
+                <option value="GBP">GBP 파운드</option>
+                <option value="EUR">EUR 유로</option>
+                <option value="HKD">HKD 홍콩달러</option>
+              </select>
+              <input id="editEstimatedPrice" class="input" type="number" min="0" step="any" placeholder="0" style="border-color:var(--border-hi);" />
+            </div>
           </div>
+        </div>
+        <div id="editFxPreview" style="margin-top:6px; font-size:0.78rem; color:var(--accent-hi); font-weight:600;"></div>
+        <div id="editPriceBasisBadge" style="margin-top:4px; font-size:0.74rem; color:var(--muted);">적용 기준: 미입력</div>
+      </div>
         </div>
         <div id="editPriceBasisBadge" style="margin-top:6px; font-size:0.74rem; color:var(--muted);">적용 기준: 미입력</div>
       </div>
@@ -970,6 +985,44 @@
       </div>
       <div id="apiTestBanner" class="banner hidden" style="margin-bottom:14px;"></div>
 
+      <div class="card-soft" style="margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <div style="font-size:0.84rem; font-weight:700; color:var(--accent-hi);">환율 설정 (2026.12.29 기준)</div>
+          <button type="button" class="btn btn-secondary btn-xs" data-action="fx-reset">기본값 복원</button>
+        </div>
+        <p style="font-size:0.74rem; color:var(--muted); margin-bottom:10px;">
+          해외 화폐(TWD·USD·JPY·GBP·EUR·HKD) 1단위당 원화(KRW) 환율입니다. (예: 100 JPY ≈ 818 KRW)
+        </p>
+        <div class="grid-3" style="margin-bottom:10px;">
+          <div>
+            <label class="fld" for="fxRateTWD">TWD (NT$)</label>
+            <input id="fxRateTWD" class="input" type="number" step="0.01" min="0" style="padding:7px 9px; font-size:0.84rem;" />
+          </div>
+          <div>
+            <label class="fld" for="fxRateUSD">USD ($)</label>
+            <input id="fxRateUSD" class="input" type="number" step="0.01" min="0" style="padding:7px 9px; font-size:0.84rem;" />
+          </div>
+          <div>
+            <label class="fld" for="fxRateJPY">JPY (¥ / 1엔)</label>
+            <input id="fxRateJPY" class="input" type="number" step="0.01" min="0" style="padding:7px 9px; font-size:0.84rem;" />
+          </div>
+          <div>
+            <label class="fld" for="fxRateGBP">GBP (£)</label>
+            <input id="fxRateGBP" class="input" type="number" step="0.01" min="0" style="padding:7px 9px; font-size:0.84rem;" />
+          </div>
+          <div>
+            <label class="fld" for="fxRateEUR">EUR (€)</label>
+            <input id="fxRateEUR" class="input" type="number" step="0.01" min="0" style="padding:7px 9px; font-size:0.84rem;" />
+          </div>
+          <div>
+            <label class="fld" for="fxRateHKD">HKD (HK$)</label>
+            <input id="fxRateHKD" class="input" type="number" step="0.01" min="0" style="padding:7px 9px; font-size:0.84rem;" />
+          </div>
+        </div>
+        <button type="button" class="btn btn-soft btn-sm" data-action="fx-save">환율 저장</button>
+        <div id="fxSaveBanner" class="banner hidden" style="margin-top:8px;"></div>
+      </div>
+
       <div class="card-soft" style="border-color:rgba(248,113,113,0.35);">
         <div style="font-size:0.82rem; font-weight:700; color:#FCA5A5; margin-bottom:4px;">전체 데이터 초기화</div>
         <p style="font-size:0.76rem; color:var(--muted); margin-bottom:8px;">보관함 데이터 및 API 키를 모두 영구 삭제합니다.</p>
@@ -990,8 +1043,27 @@
         var KEYS = {
           CELLARS: 'dram_archive_cellars_v1',
           DISTILLERIES: 'dram_archive_distilleries',
+          FX_RATES: 'dram_archive_fx_rates',
           API_KEY: 'dram_archive_gemini_api_key',
           API_MODEL: 'dram_archive_gemini_model'
+        };
+        var DEFAULT_FX_RATES = {
+          KRW: 1,
+          TWD: 40.31,
+          USD: 1331.44,
+          JPY: 8.18,
+          GBP: 1701.69,
+          EUR: 1419.85,
+          HKD: 169.85
+        };
+        var CURRENCY_SYMBOLS = {
+          KRW: '₩',
+          TWD: 'NT$',
+          USD: '$',
+          JPY: '¥',
+          GBP: '£',
+          EUR: '€',
+          HKD: 'HK$'
         };
         var DEFAULT_VAULT = 'My Whisky';
         var DEFAULT_MODEL = 'gemini-3.5-flash-lite';
@@ -1194,60 +1266,65 @@
         function safeClearAll() {
           safeRemoveItem(KEYS.CELLARS);
           safeRemoveItem(KEYS.DISTILLERIES);
+          safeRemoveItem(KEYS.FX_RATES);
           safeRemoveItem('dram_archive_meetings_v1');
           safeRemoveItem(KEYS.API_KEY);
           safeRemoveItem(KEYS.API_MODEL);
         }
 
-        function getApiKey() { return safeGetItem(KEYS.API_KEY).trim(); }
-        function getSavedModel() {
-          var m = safeGetItem(KEYS.API_MODEL).trim().replace(/^models\//, '');
-          if (!m || m === 'gemini-2.5-flash') {
-            m = DEFAULT_MODEL;
-            safeSetItem(KEYS.API_MODEL, m);
+        /* ---------- FX Rates Helpers ---------- */
+        function getFxRates() {
+          var saved = safeReadJson(KEYS.FX_RATES, null);
+          var out = Object.assign({}, DEFAULT_FX_RATES);
+          if (saved && typeof saved === 'object') {
+            Object.keys(DEFAULT_FX_RATES).forEach(function (cur) {
+              var v = Number(saved[cur]);
+              if (cur !== 'KRW' && isFinite(v) && v > 0) out[cur] = v;
+            });
           }
-          return m;
+          out.KRW = 1;
+          return out;
         }
-
-        /* ---------- Legacy Migration & Initial State ---------- */
-        getSavedModel();
-        var rawCellars = safeReadJson(KEYS.CELLARS, []);
-        if (!Array.isArray(rawCellars)) rawCellars = [];
-        var cellars = rawCellars.filter(function (c) {
-          var v = c && c.vault;
-          return !v || v === '선용보관함' || v === '선용' || v === DEFAULT_VAULT;
-        }).map(function (c) {
-          var st = c && c.status === '완음' ? '바틀킬' : (c && c.status);
-          if (STATUS_CYCLE.indexOf(st) === -1) st = '미개봉';
-          return Object.assign({}, c, { vault: DEFAULT_VAULT, status: st });
-        });
-        if (cellars.length || rawCellars.length) safeWriteJson(KEYS.CELLARS, cellars);
-
-        var rawDistilleries = safeReadJson(KEYS.DISTILLERIES, []);
-        var distilleries = Array.isArray(rawDistilleries)
-          ? rawDistilleries.map(function (d) { return String(d || '').trim(); }).filter(Boolean)
-          : [];
-
-        function saveDistilleries() {
-          var seen = {};
-          distilleries = distilleries.map(function (d) { return String(d || '').trim(); }).filter(function (d) {
-            if (!d) return false;
-            var low = d.toLowerCase();
-            if (seen[low]) return false;
-            seen[low] = true;
-            return true;
-          }).sort(function (a, b) { return a.localeCompare(b, 'ko'); });
-          safeWriteJson(KEYS.DISTILLERIES, distilleries);
+        function saveFxRates(rates) {
+          safeWriteJson(KEYS.FX_RATES, rates);
         }
-
-        function ensureDistilleryInManaged(name) {
-          var clean = String(name || '').trim();
-          if (!clean || clean === '기타 / 미분류') return;
-          var low = clean.toLowerCase();
-          var exists = distilleries.some(function (d) { return String(d).trim().toLowerCase() === low; });
-          if (!exists) {
-            distilleries.push(clean);
-            saveDistilleries();
+        function convertToKrw(amount, currency) {
+          var num = Number(amount);
+          if (!isFinite(num) || num <= 0) return 0;
+          var cur = (currency && DEFAULT_FX_RATES[currency]) ? currency : 'KRW';
+          var rates = getFxRates();
+          return Math.round(num * (rates[cur] || 1));
+        }
+        function formatForeignAmount(amount, currency) {
+          var cur = (currency && CURRENCY_SYMBOLS[currency]) ? currency : 'KRW';
+          var num = Number(amount) || 0;
+          return CURRENCY_SYMBOLS[cur] + num.toLocaleString('ko-KR', { maximumFractionDigits: 2 });
+        }
+        function populateFxInputs() {
+          var rates = getFxRates();
+          ['TWD', 'USD', 'JPY', 'GBP', 'EUR', 'HKD'].forEach(function (cur) {
+            var el = $('fxRate' + cur);
+            if (el) el.value = rates[cur];
+          });
+        }
+        function updateEditFxPreview() {
+          var curEl = $('editInputCurrency');
+          var valEl = $('editEstimatedPrice');
+          var prevEl = $('editFxPreview');
+          if (!curEl || !valEl || !prevEl) return;
+          var cur = curEl.value || 'KRW';
+          var rawVal = Number(valEl.value);
+          if (!isFinite(rawVal) || rawVal <= 0) {
+            prevEl.textContent = '';
+            return;
+          }
+          if (cur === 'KRW') {
+            prevEl.textContent = '원화 입력: ' + fmtWon(rawVal);
+          } else {
+            var rates = getFxRates();
+            var rate = rates[cur] || 1;
+            var krw = Math.round(rawVal * rate);
+            prevEl.textContent = '환산 원화: ' + fmtWon(krw) + ' (적용 환율: 1 ' + cur + ' = ' + rate + ' KRW)';
           }
         }
 
@@ -2116,6 +2193,9 @@
             (b.notes ? '<div class="bottle-notes">메모: ' + esc(b.notes) + '</div>' : '') +
             '<div style="font-size:0.82rem; color:var(--text-2);">' +
               '추정가: <strong style="color:var(--accent-hi);">' + (up ? fmtWon(up) : '미입력') + '</strong>' +
+              (b.inputCurrency && b.inputCurrency !== 'KRW' && Number(b.inputPriceOriginal) > 0
+                ? ' <span class="v-badge" style="font-size:0.68rem; padding:2px 7px; margin-left:4px;">' + esc(formatForeignAmount(b.inputPriceOriginal, b.inputCurrency)) + ' 기준</span>'
+                : '') +
               (up && q > 1 ? ' <span style="color:var(--muted);">(합계 ' + fmtWon(up * q) + ')</span>' : '') +
             '</div>' +
             '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:auto;">' +
@@ -2147,7 +2227,14 @@
           $('editTaiwanPrice').value = parseKrwNumber(b.taiwanPriceKrw) || '';
           $('editForeignPrice').value = parseKrwNumber(b.foreignPriceKrw) || '';
           $('editDutyFreePrice').value = parseKrwNumber(b.dutyFreePriceKrw) || '';
-          $('editEstimatedPrice').value = getUnitPrice(b) || '';
+          var savedCur = (b.inputCurrency && DEFAULT_FX_RATES[b.inputCurrency]) ? b.inputCurrency : 'KRW';
+          if ($('editInputCurrency')) $('editInputCurrency').value = savedCur;
+          if (savedCur !== 'KRW' && Number(b.inputPriceOriginal) > 0) {
+            $('editEstimatedPrice').value = b.inputPriceOriginal;
+          } else {
+            $('editEstimatedPrice').value = getUnitPrice(b) || '';
+          }
+          updateEditFxPreview();
           var rule = pickEstimatedPriceByRule(b);
           $('editPriceBasisBadge').textContent = '적용 기준: ' + (b.priceBasis || rule.basis);
           $('editDescription').value = b.description || '';
@@ -2321,27 +2408,30 @@
             case 'open-api-modal':
               $('apiKeyInput').value = getApiKey();
               setBanner('apiTestBanner', '');
+              populateFxInputs();
+              setBanner('fxSaveBanner', '');
               state.resetConfirmApi = false;
               renderResetControl('apiResetWrap', 'resetConfirmApi');
               openModal('api-modal');
               break;
-            case 'open-distillery-modal':
-              if ($('distAddInput')) $('distAddInput').value = '';
-              renderDistilleryModal();
-              openModal('distillery-modal');
+            case 'fx-save': {
+              var nextRates = { KRW: 1 };
+              ['TWD', 'USD', 'JPY', 'GBP', 'EUR', 'HKD'].forEach(function (cur) {
+                var v = Number($('fxRate' + cur).value);
+                nextRates[cur] = (isFinite(v) && v > 0) ? v : DEFAULT_FX_RATES[cur];
+              });
+              saveFxRates(nextRates);
+              updateEditFxPreview();
+              setBanner('fxSaveBanner', '환율 설정이 저장되었습니다.', 'ok');
+              toast('환율 설정 저장 완료');
               break;
-            case 'dist-add': {
-              var newD = ($('distAddInput').value || '').trim();
-              if (!newD) { toast('추가할 증류소명을 입력하세요.', true); return; }
-              var exists = distilleries.some(function (d) { return d.toLowerCase() === newD.toLowerCase(); });
-              if (exists) { toast('이미 등록된 증류소입니다.', true); return; }
-              distilleries.push(newD);
-              saveDistilleries();
-              $('distAddInput').value = '';
-              renderDistilleryModal();
-              syncDistilleryPickerControls();
-              renderCellars();
-              toast('"' + newD + '" 증류소를 추가했습니다.');
+            }
+            case 'fx-reset': {
+              saveFxRates(DEFAULT_FX_RATES);
+              populateFxInputs();
+              updateEditFxPreview();
+              setBanner('fxSaveBanner', '2026.12.29 기본 환율로 복원되었습니다.', 'ok');
+              toast('기본 환율 복원 완료');
               break;
             }
             case 'dist-sync-bottles': {
@@ -2663,7 +2753,9 @@
                 toast('국내·대만·해외·면세 가격 중 하나 이상을 입력하세요.', true);
                 return;
               }
+              if ($('editInputCurrency')) $('editInputCurrency').value = 'KRW';
               $('editEstimatedPrice').value = edRule.price;
+              updateEditFxPreview();
               $('editPriceBasisBadge').textContent = '적용 기준: ' + edRule.basis;
               toast(edRule.basis + ' ' + fmtWon(edRule.price) + ' 적용 완료');
               break;
@@ -2681,7 +2773,11 @@
               var newTw = parseKrwNumber($('editTaiwanPrice').value);
               var newFrn = parseKrwNumber($('editForeignPrice').value);
               var newDf = parseKrwNumber($('editDutyFreePrice').value);
-              var newEst = parseKrwNumber($('editEstimatedPrice').value);
+
+              var inputCur = ($('editInputCurrency') && $('editInputCurrency').value) || 'KRW';
+              var rawInputPrice = Number($('editEstimatedPrice').value);
+              var hasOriginal = isFinite(rawInputPrice) && rawInputPrice > 0;
+              var newEst = hasOriginal ? convertToKrw(rawInputPrice, inputCur) : 0;
 
               var saveRule = pickEstimatedPriceByRule({
                 name: newName,
@@ -2691,7 +2787,11 @@
                 foreignPriceKrw: newFrn,
                 dutyFreePriceKrw: newDf
               });
-              if (!newEst && saveRule.price > 0) newEst = saveRule.price;
+              if (!newEst && saveRule.price > 0) {
+                newEst = saveRule.price;
+                inputCur = 'KRW';
+                rawInputPrice = saveRule.price;
+              }
 
               targetBottle.name = newName;
               targetBottle.distillery = newDist;
@@ -2704,7 +2804,11 @@
               targetBottle.foreignPriceKrw = newFrn;
               targetBottle.dutyFreePriceKrw = newDf;
               targetBottle.estimatedPriceKrw = newEst;
-              targetBottle.priceBasis = saveRule.price > 0 ? saveRule.basis : (newEst > 0 ? '직접 입력' : '미입력');
+              targetBottle.inputCurrency = hasOriginal ? inputCur : 'KRW';
+              targetBottle.inputPriceOriginal = hasOriginal ? rawInputPrice : newEst;
+              targetBottle.priceBasis = (hasOriginal && inputCur !== 'KRW')
+                ? (inputCur + ' 환산 입력')
+                : (saveRule.price > 0 ? saveRule.basis : (newEst > 0 ? '직접 입력' : '미입력'));
               targetBottle.purchasePrice = newEst;
               targetBottle.price = newEst;
               targetBottle.description = ($('editDescription').value || '').trim();
@@ -2832,6 +2936,8 @@
             if (t.value) {
               $('editDistillery').value = t.value;
             }
+          } else if (t.id === 'editInputCurrency') {
+            updateEditFxPreview();
           } else if (t.id === 'importJsonInput') {
             var jf = t.files && t.files[0];
             if (jf) {
@@ -2897,6 +3003,10 @@
         /* ---------- Delegated Input Events ---------- */
         document.addEventListener('input', function (e) {
           var t = e.target;
+          if (t.id === 'editEstimatedPrice') {
+            updateEditFxPreview();
+            return;
+          }
           var bf = t.getAttribute('data-bf');
           if (bf === 'name' || bf === 'spec' || bf === 'qty' || bf === 'estimatedPriceKrw') {
             var tr = t.closest('tr[data-row-id]');
