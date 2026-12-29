@@ -369,6 +369,10 @@
       touch-action: pan-y;
       padding: 14px 18px;
     }
+    .modal-body::-webkit-scrollbar { width: 6px; }
+    .modal-body::-webkit-scrollbar-track { background: rgba(15, 13, 11, 0.5); border-radius: 999px; }
+    .modal-body::-webkit-scrollbar-thumb { background: rgba(212, 163, 89, 0.42); border-radius: 999px; }
+
     .modal-footer {
       flex-shrink: 0;
       display: flex;
@@ -379,6 +383,7 @@
       background: #13100d;
     }
     .fx-preview { font-size: 0.78rem; color: var(--accent-hi); margin-top: 4px; min-height: 18px; }
+    .fx-meta { font-size: 0.76rem; color: var(--text-sub); margin-bottom: 8px; }
     .divider { height: 1px; background: var(--border); margin: 14px 0; }
     .empty-state { text-align: center; padding: 32px 16px; color: var(--text-sub); border: 1px dashed var(--border); border-radius: 12px; }
   </style>
@@ -388,7 +393,7 @@
     <!-- Header -->
     <header class="app-header">
       <div class="brand">
-        <div class="brand-icon" aria-hidden="true">🍷</div>
+        <div class="brand-icon" aria-hidden="true">🥃</div>
         <div>
           <h1>My Whisky</h1>
           <p>개인 위스키 아카이브 &amp; 보관함</p>
@@ -404,14 +409,14 @@
       <button class="nav-pill" type="button" data-action="switch-tab" data-tab="cellar" id="tabBtnCellar">My Whisky (0)</button>
       <button class="api-pill" type="button" data-action="open-api-modal" id="apiStatusPill">
         <span class="dot-gold" id="apiDot"></span>
-        <span id="apiStatusText">API 설정</span>
+        <span id="apiStatusText">API 미연결</span>
       </button>
     </nav>
 
     <!-- TAB 1: SEARCH -->
     <section class="tab-panel active" id="panel-search">
       <h2 class="page-heading">위스키 검색</h2>
-      <p class="page-sub">프리셋 또는 검색어로 4단계 우선순위 추정가(국내 → 카발란 대만 → 해외 → 면세), 위스키 설명 &amp; 특징, 6축 플레이버 차트를 확인하고 My Whisky에 저장하세요.</p>
+      <p class="page-sub">프리셋 또는 검색어로 4단계 우선순위 추정가(데일리샷 국내 → 카발란 대만 → 해외 → 면세), 위스키 설명 &amp; 특징, 6축 플레이버 차트를 확인하고 My Whisky에 저장하세요.</p>
 
       <div class="card">
         <div class="field-group">
@@ -527,7 +532,11 @@
             <option value="전체">전체 증류소</option>
           </select>
           <button class="btn btn-sm" type="button" data-action="open-distillery-modal">🏭 증류소 관리</button>
-          <button class="btn btn-sm" type="button" data-action="export-backup">JSON 백업 내보내기</button>
+          <button class="btn btn-sm" type="button" data-action="export-backup">💾 JSON 백업</button>
+          <label class="btn btn-sm" style="cursor: pointer;">
+            📥 JSON 복원
+            <input type="file" id="importBackupInput" accept=".json,application/json" style="display: none;" />
+          </label>
         </div>
 
         <!-- Bulk Distillery Change Action Bar -->
@@ -541,6 +550,7 @@
           <button class="btn btn-sm" type="button" data-action="bulk-clear-selection">선택 해제</button>
         </div>
 
+        <div id="cellarStatusMsg"></div>
         <div id="cellarListArea"></div>
       </div>
     </section>
@@ -616,6 +626,10 @@
           </div>
         </div>
         <div class="fx-preview" id="editFxPreview"></div>
+        <div class="field-group" style="display:flex; align-items:center; gap:8px; margin-top:8px;">
+          <input type="checkbox" id="editPriceLocked" style="width:auto;" />
+          <label for="editPriceLocked" style="margin:0; cursor:pointer; font-size:0.8rem; color:var(--text-sub);">추정가 수동 잠금 (일일 환율 자동 갱신 시 덮어쓰지 않음)</label>
+        </div>
         <div class="divider"></div>
         <div class="form-grid-2">
           <div class="field-group"><label class="field-label" for="editDailyShotPrice">1순위: 데일리샷 국내시세 (₩)</label><input type="number" id="editDailyShotPrice" min="0" step="1000" /></div>
@@ -675,7 +689,7 @@
   <div class="modal-backdrop" id="api-modal" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 class="modal-title">API 설정 · 환율 관리</h3>
+        <h3 class="modal-title">API 설정 · 일일 환율 자동 갱신</h3>
         <button class="btn btn-sm" type="button" data-action="close-modal" data-modal="api-modal">닫기</button>
       </div>
       <div class="modal-body">
@@ -685,8 +699,14 @@
           <button class="btn btn-gold btn-sm" type="button" data-action="save-api-settings">API 설정 저장</button>
           <button class="btn btn-sm" type="button" data-action="test-api-settings">연결 테스트</button>
         </div>
+
         <div class="divider"></div>
-        <label class="field-label" style="margin-bottom:8px;">환율 설정 (1 외화당 원화 KRW)</label>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:4px;">
+          <label class="field-label" style="margin:0; color:var(--accent-hi); font-weight:700;">환율 설정 (1 외화당 원화 KRW · 일 1회 자동 갱신)</label>
+        </div>
+        <div class="fx-meta" id="fxUpdatedAtText">마지막 갱신일: 기본값 (2026-12-29)</div>
+
         <div class="form-grid-2">
           <div class="field-group"><label class="field-label" for="fxTWD">TWD (대만달러)</label><input type="number" step="0.01" id="fxTWD" /></div>
           <div class="field-group"><label class="field-label" for="fxUSD">USD (미국달러)</label><input type="number" step="0.01" id="fxUSD" /></div>
@@ -695,9 +715,12 @@
           <div class="field-group"><label class="field-label" for="fxEUR">EUR (유로)</label><input type="number" step="0.01" id="fxEUR" /></div>
           <div class="field-group"><label class="field-label" for="fxHKD">HKD (홍콩달러)</label><input type="number" step="0.01" id="fxHKD" /></div>
         </div>
+
         <div class="btn-row">
-          <button class="btn btn-gold btn-sm" type="button" data-action="fx-save">환율 저장</button>
-          <button class="btn btn-sm" type="button" data-action="fx-reset">기본 환율 복원</button>
+          <button class="btn btn-gold btn-sm" type="button" data-action="fx-refresh-now">환율 지금 갱신 + 추정가 재산정</button>
+          <button class="btn btn-outline-gold btn-sm" type="button" data-action="fx-save">환율 저장</button>
+          <button class="btn btn-sm" type="button" data-action="fx-recalc-all">보관함 전체 재산정</button>
+          <button class="btn btn-sm" type="button" data-action="fx-reset">기본값 복원</button>
         </div>
         <div id="apiSettingsStatus"></div>
       </div>
@@ -773,6 +796,7 @@
         bottles: [],
         distilleries: [],
         fx: Object.assign({}, DEFAULT_FX),
+        fxUpdatedAt: '기본값',
         staging: [],
         selectedIds: {},
         filterStatus: '전체',
@@ -852,8 +876,15 @@
         });
         var cur = (r.inputCurrency && state.fx[r.inputCurrency]) ? r.inputCurrency : 'KRW';
         var rawEst = toNum(r.estimatedPriceKrw);
+        var orig = toNum(r.inputPriceOriginal);
         var finalPrice = picked.price > 0 ? picked.price : rawEst;
-        var finalBasis = picked.price > 0 ? picked.basis : (rawEst > 0 ? (r.priceSource || '직접 입력') : '미등록');
+        var finalBasis = picked.price > 0 ? picked.basis : (rawEst > 0 ? (r.priceSource || r.priceBasis || '직접 입력') : '미등록');
+
+        if (cur !== 'KRW' && orig > 0 && state.fx[cur] > 0 && !r.priceLocked) {
+          finalPrice = Math.round(orig * state.fx[cur]);
+          finalBasis = '외화 환산 (' + cur + ' × ' + state.fx[cur] + ')';
+        }
+
         return {
           id: r.id ? String(r.id) : uid(),
           name: String(r.name || '이름 미상').trim(),
@@ -867,9 +898,10 @@
           foreignPriceKrw: foreign,
           dutyFreePriceKrw: dutyFree,
           estimatedPriceKrw: Math.round(finalPrice),
-          priceSource: r.priceSource ? String(r.priceSource) : finalBasis,
+          priceSource: r.priceSource || r.priceBasis ? String(r.priceSource || r.priceBasis) : finalBasis,
           inputCurrency: cur,
-          inputPriceOriginal: toNum(r.inputPriceOriginal),
+          inputPriceOriginal: orig,
+          priceLocked: Boolean(r.priceLocked),
           description: String(r.description || '').trim(),
           flavorNotes: String(r.flavorNotes || '').trim(),
           flavorProfile: (r.flavorProfile && typeof r.flavorProfile === 'object') ? r.flavorProfile : null,
@@ -942,17 +974,97 @@
         }
       }
 
+      /* FX Rates Storage & Daily Auto-Update */
       function loadFx() {
         try {
           var parsed = JSON.parse(localStorage.getItem(KEY_FX) || '{}');
-          return Object.assign({}, DEFAULT_FX, (parsed && typeof parsed === 'object') ? parsed : {});
+          if (parsed && typeof parsed === 'object') {
+            var ratesObj = parsed.rates ? parsed.rates : parsed;
+            state.fxUpdatedAt = parsed.updatedAt || '수동/기본값';
+            return Object.assign({}, DEFAULT_FX, ratesObj);
+          }
+        } catch (e) {}
+        state.fxUpdatedAt = '기본값';
+        return Object.assign({}, DEFAULT_FX);
+      }
+
+      function saveFx(updatedAtLabel) {
+        var stamp = updatedAtLabel || state.fxUpdatedAt || new Date().toISOString().slice(0, 10);
+        state.fxUpdatedAt = stamp;
+        try {
+          localStorage.setItem(KEY_FX, JSON.stringify({ updatedAt: stamp, rates: state.fx }));
+        } catch (e) {}
+      }
+
+      function recalculateCellarEstimates(overwriteManual) {
+        var changed = 0;
+        state.bottles.forEach(function (item) {
+          if (!item || typeof item !== 'object') return;
+          if (!overwriteManual && item.priceLocked) return;
+
+          var cur = String(item.inputCurrency || 'KRW').toUpperCase();
+          var orig = toNum(item.inputPriceOriginal);
+          var nextKrw = null;
+          var nextBasis = item.priceSource || '';
+
+          if (cur !== 'KRW' && orig > 0 && state.fx[cur] > 0) {
+            nextKrw = Math.round(orig * state.fx[cur]);
+            nextBasis = '외화 환산 (' + cur + ' × ' + state.fx[cur] + ')';
+          } else {
+            var picked = pickEstimatedPriceByRule(item);
+            if (picked.price > 0) {
+              nextKrw = Math.round(picked.price);
+              nextBasis = picked.basis;
+            }
+          }
+
+          if (nextKrw !== null && (item.estimatedPriceKrw !== nextKrw || item.priceSource !== nextBasis)) {
+            item.estimatedPriceKrw = nextKrw;
+            item.priceSource = nextBasis;
+            changed++;
+          }
+        });
+        if (changed > 0) saveCellars();
+        return changed;
+      }
+
+      async function refreshFxRatesDaily(force) {
+        var today = new Date().toISOString().slice(0, 10);
+        if (!force && state.fxUpdatedAt === today && state.fx.USD > 0) {
+          return { rates: state.fx, updated: false };
+        }
+        try {
+          var res = await fetch('https://open.er-api.com/v6/latest/KRW', { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          var data = await res.json();
+          var r = (data && data.rates) ? data.rates : {};
+          var toKrwPerUnit = function (code) {
+            return (r[code] && r[code] > 0) ? Number((1 / r[code]).toFixed(2)) : null;
+          };
+          state.fx = {
+            KRW: 1,
+            TWD: toKrwPerUnit('TWD') || state.fx.TWD || DEFAULT_FX.TWD,
+            USD: toKrwPerUnit('USD') || state.fx.USD || DEFAULT_FX.USD,
+            JPY: toKrwPerUnit('JPY') || state.fx.JPY || DEFAULT_FX.JPY,
+            GBP: toKrwPerUnit('GBP') || state.fx.GBP || DEFAULT_FX.GBP,
+            EUR: toKrwPerUnit('EUR') || state.fx.EUR || DEFAULT_FX.EUR,
+            HKD: toKrwPerUnit('HKD') || state.fx.HKD || DEFAULT_FX.HKD
+          };
+          saveFx(today);
+          return { rates: state.fx, updated: true };
         } catch (e) {
-          return Object.assign({}, DEFAULT_FX);
+          return { rates: state.fx, updated: false, error: e };
         }
       }
 
-      function saveFx() {
-        try { localStorage.setItem(KEY_FX, JSON.stringify(state.fx)); } catch (e) {}
+      async function refreshFxRatesAndCellar(force) {
+        var fxRes = await refreshFxRatesDaily(force);
+        var changed = recalculateCellarEstimates(false);
+        renderCellar();
+        if ($('fxUpdatedAtText')) {
+          $('fxUpdatedAtText').textContent = '마지막 갱신일: ' + state.fxUpdatedAt;
+        }
+        return { updated: fxRes.updated, changed: changed, error: fxRes.error };
       }
 
       function getApiKey() {
@@ -969,7 +1081,7 @@
         var txt = $('apiStatusText');
         var pill = $('apiStatusPill');
         if (dot) dot.className = ok ? 'dot-green' : 'dot-gold';
-        if (txt) txt.textContent = ok ? 'API 연결됨' : 'API 설정';
+        if (txt) txt.textContent = ok ? 'API 연결됨' : 'API 미연결';
         if (pill) pill.classList.toggle('connected', ok);
       }
 
@@ -1064,7 +1176,7 @@
         return items.map(normalizeBottle);
       }
 
-      /* Gemini API with /v1beta/models auto-discovery & 404 retry */
+      /* Gemini API with /v1beta/models auto-discovery, 404 retry & 401 guidance */
       async function discoverModels(apiKey) {
         try {
           var res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(apiKey));
@@ -1097,9 +1209,12 @@
           try {
             var res = await fetch(url, {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
               body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.2 } })
             });
+            if (res.status === 401) {
+              throw new Error('HTTP 401 (인증 실패): [API 설정]에서 공백 없는 유효한 Gemini API 키를 다시 저장하고, 도메인 제한 설정을 확인해 주세요.');
+            }
             if (res.status === 404) {
               lastErr = new Error('HTTP 404 (' + model + ')');
               continue;
@@ -1109,6 +1224,7 @@
             var txt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] ? data.candidates[0].content.parts[0].text : '';
             if (txt) return txt;
           } catch (e) {
+            if (e && String(e.message).indexOf('401') !== -1) throw e;
             lastErr = e;
           }
         }
@@ -1122,7 +1238,7 @@
           try {
             var dRes = await fetch(dUrl, {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
               body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.2 } })
             });
             if (!dRes.ok) continue;
@@ -1267,6 +1383,7 @@
         var stCls = b.status === '개봉' ? 'badge-opened' : (b.status === '바틀킬' ? 'badge-killed' : 'badge-unopened');
         var fxBadge = (b.inputCurrency && b.inputCurrency !== 'KRW' && b.inputPriceOriginal > 0)
           ? '<span class="badge badge-dim">' + (FX_SYM[b.inputCurrency] || '') + b.inputPriceOriginal.toLocaleString() + ' 기준</span>' : '';
+        var lockBadge = b.priceLocked ? '<span class="badge badge-dim">🔒 고정</span>' : '';
         var checked = Boolean(state.selectedIds[b.id]);
         return (
           '<article class="bottle-card' + (checked ? ' is-selected' : '') + '">' +
@@ -1285,7 +1402,7 @@
                 '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;">' +
                   '<span class="bottle-price">' + (b.estimatedPriceKrw > 0 ? fmtKrw(b.estimatedPriceKrw) : '추정가 미등록') + '</span>' +
                   '<span class="badge badge-gold">' + esc(b.priceSource || '미등록') + '</span>' +
-                  fxBadge +
+                  fxBadge + lockBadge +
                 '</div>' +
                 (b.description ? '<p class="bottle-desc" style="margin-top:6px;">' + esc(b.description) + '</p>' : '') +
               '</div>' +
@@ -1430,6 +1547,7 @@
         $('editCurrency').value = b.inputCurrency || 'KRW';
         $('editEstimatedPrice').value = (b.inputCurrency !== 'KRW' && b.inputPriceOriginal > 0) ? b.inputPriceOriginal : (b.estimatedPriceKrw || '');
         $('editPriceSourceBadge').textContent = b.priceSource || '미등록';
+        $('editPriceLocked').checked = Boolean(b.priceLocked);
         $('editDailyShotPrice').value = b.dailyShotPriceKrw || '';
         $('editDomesticPrice').value = b.domesticPriceKrw || '';
         $('editTaiwanPrice').value = b.taiwanPriceKrw || '';
@@ -1441,15 +1559,22 @@
         setModalState($('edit-bottle-modal'), true);
       }
 
-      function openApi() {
-        $('apiKeyInput').value = getApiKey();
-        $('apiModelInput').value = getModel();
+      function syncFxInputsToModal() {
         $('fxTWD').value = state.fx.TWD;
         $('fxUSD').value = state.fx.USD;
         $('fxJPY').value = state.fx.JPY;
         $('fxGBP').value = state.fx.GBP;
         $('fxEUR').value = state.fx.EUR;
         $('fxHKD').value = state.fx.HKD;
+        if ($('fxUpdatedAtText')) {
+          $('fxUpdatedAtText').textContent = '마지막 갱신일: ' + state.fxUpdatedAt;
+        }
+      }
+
+      function openApi() {
+        $('apiKeyInput').value = getApiKey();
+        $('apiModelInput').value = getModel();
+        syncFxInputsToModal();
         showMsg('apiSettingsStatus', '');
         setModalState($('api-modal'), true);
       }
@@ -1464,6 +1589,8 @@
           renderCellar();
           renderStaging();
           bindScrollGuard();
+          // Background daily FX rate update + automatic cellar estimate recalculation
+          refreshFxRatesAndCellar(false).catch(function () {});
         } catch (initErr) {
           console.error('Initialization error:', initErr);
         }
@@ -1503,6 +1630,23 @@
                 showMsg('batchStatus', f.name + ' 파일을 불러왔습니다.', 'info');
               };
               fr.readAsText(f, 'utf-8');
+            } else if (t.id === 'importBackupInput' && t.files && t.files[0]) {
+              var bf = t.files[0];
+              var bfr = new FileReader();
+              bfr.onload = function (ev) {
+                try {
+                  var restored = parseBatchText(String(ev.target.result || ''));
+                  state.bottles = state.bottles.concat(restored);
+                  restored.forEach(function (it) { if (it.distillery) ensureDist(it.distillery); });
+                  saveCellars();
+                  renderCellar();
+                  showMsg('cellarStatusMsg', bf.name + '에서 ' + restored.length + '종을 복원(추가)했습니다.', 'success');
+                } catch (err) {
+                  showMsg('cellarStatusMsg', '복원 오류: ' + err.message, 'error');
+                }
+              };
+              bfr.readAsText(bf, 'utf-8');
+              t.value = '';
             }
           } catch (err) {
             console.error('Change handler error:', err);
@@ -1657,6 +1801,7 @@
                   $('bulkSelectDist').value = '';
                   $('bulkSelectDistInput').value = '';
                   renderCellar();
+                  showMsg('cellarStatusMsg', changed + '종의 증류소를 "' + targetDist + '"로 일괄 변경했습니다.', 'success');
                 }
                 break;
               }
@@ -1705,7 +1850,10 @@
                 target.inputCurrency = cur;
                 target.inputPriceOriginal = origAmt;
                 target.estimatedPriceKrw = Math.round(origAmt * rate);
-                target.priceSource = $('editPriceSourceBadge').textContent || (cur !== 'KRW' ? cur + ' 환산' : '직접 입력');
+                target.priceLocked = Boolean($('editPriceLocked').checked);
+                target.priceSource = cur !== 'KRW' && origAmt > 0
+                  ? ('외화 환산 (' + cur + ' × ' + rate + ')')
+                  : ($('editPriceSourceBadge').textContent || '직접 입력');
                 target.description = $('editDescription').value.trim();
                 target.notes = $('editNotes').value.trim();
                 if (target.distillery) ensureDist(target.distillery);
@@ -1786,20 +1934,43 @@
                   showMsg('apiSettingsStatus', '연결 실패: ' + err.message, 'error');
                 });
                 break;
-              case 'fx-save':
+              case 'fx-refresh-now':
+                showMsg('apiSettingsStatus', '최신 환율을 조회하고 보관함 추정가를 재산정하는 중...', 'info');
+                refreshFxRatesAndCellar(true).then(function (r) {
+                  syncFxInputsToModal();
+                  if (r.updated) {
+                    showMsg('apiSettingsStatus', '환율 갱신 완료 (' + state.fxUpdatedAt + ') · ' + r.changed + '종 추정가 재산정됨.', 'success');
+                  } else {
+                    showMsg('apiSettingsStatus', '외부 환율 조회 실패(기존 환율 유지): ' + (r.error ? r.error.message : ''), 'error');
+                  }
+                });
+                break;
+              case 'fx-save': {
                 state.fx.TWD = toNum($('fxTWD').value) || DEFAULT_FX.TWD;
                 state.fx.USD = toNum($('fxUSD').value) || DEFAULT_FX.USD;
                 state.fx.JPY = toNum($('fxJPY').value) || DEFAULT_FX.JPY;
                 state.fx.GBP = toNum($('fxGBP').value) || DEFAULT_FX.GBP;
                 state.fx.EUR = toNum($('fxEUR').value) || DEFAULT_FX.EUR;
                 state.fx.HKD = toNum($('fxHKD').value) || DEFAULT_FX.HKD;
-                saveFx();
-                showMsg('apiSettingsStatus', '환율이 저장되었습니다.', 'success');
+                saveFx(new Date().toISOString().slice(0, 10) + ' (수동)');
+                var fxChanged = recalculateCellarEstimates(false);
+                syncFxInputsToModal();
+                renderCellar();
+                showMsg('apiSettingsStatus', '환율 저장 완료 · ' + fxChanged + '종 추정가 자동 재산정됨.', 'success');
                 break;
+              }
+              case 'fx-recalc-all': {
+                var allChanged = recalculateCellarEstimates(true);
+                renderCellar();
+                showMsg('apiSettingsStatus', '잠금 항목 포함 보관함 전체 재산정 완료 (' + allChanged + '종 변경됨).', 'success');
+                break;
+              }
               case 'fx-reset':
                 state.fx = Object.assign({}, DEFAULT_FX);
-                saveFx();
-                openApi();
+                saveFx('기본값');
+                recalculateCellarEstimates(false);
+                syncFxInputsToModal();
+                renderCellar();
                 showMsg('apiSettingsStatus', '기본 환율로 복원했습니다.', 'info');
                 break;
               case 'parse-batch': {
