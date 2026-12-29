@@ -817,11 +817,15 @@
         </div>
 
         <div class="toolbar-group" aria-label="상태 필터">
-          <button type="button" class="filter-pill active" data-action="cellar-status-filter" data-status="">전체</button>
-          <button type="button" class="filter-pill" data-action="cellar-status-filter" data-status="미개봉">미개봉</button>
-          <button type="button" class="filter-pill" data-action="cellar-status-filter" data-status="개봉">개봉</button>
-          <button type="button" class="filter-pill" data-action="cellar-status-filter" data-status="바틀킬">바틀킬</button>
+          <button type="button" class="filter-pill active" data-action="cellar-status-filter" data-status="">전체 (0)</button>
+          <button type="button" class="filter-pill" data-action="cellar-status-filter" data-status="미개봉">미개봉 (0)</button>
+          <button type="button" class="filter-pill" data-action="cellar-status-filter" data-status="개봉">개봉 (0)</button>
+          <button type="button" class="filter-pill" data-action="cellar-status-filter" data-status="바틀킬">바틀킬 (0)</button>
         </div>
+      </div>
+
+      <div id="cellarStatusSummary" class="card-soft" style="margin-bottom:14px; font-size:0.86rem; font-weight:600; color:var(--text-2); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+        <span>전체 현황: <strong style="color:var(--accent-hi);">0종</strong> · <strong style="color:var(--accent-hi);">0병</strong> · 추정가 합계 <strong style="color:var(--accent-hi);">₩0</strong></span>
       </div>
 
       <div id="cellarListWrap"></div>
@@ -2174,10 +2178,27 @@
           if ($('btnViewGrouped')) $('btnViewGrouped').classList.toggle('active', state.cellarViewMode === 'grouped');
           if ($('btnViewFlat')) $('btnViewFlat').classList.toggle('active', state.cellarViewMode === 'flat');
 
-          /* Sync Status Filter Pills */
+          /* Calculate Live Status Bottle Counts (reflecting current distillery filter) */
+          var distScoped = cellars.filter(function (b) {
+            if (state.cellarDistFilter && normalizeDistillery(b).toLowerCase() !== state.cellarDistFilter.toLowerCase()) return false;
+            return true;
+          });
+          var statusCounts = { '': 0, '미개봉': 0, '개봉': 0, '바틀킬': 0 };
+          distScoped.forEach(function (b) {
+            var q = Math.max(1, Number(b.qty) || 1);
+            statusCounts[''] += q;
+            if (statusCounts.hasOwnProperty(b.status)) {
+              statusCounts[b.status] += q;
+            }
+          });
+
+          /* Sync Status Filter Pills with Live Bottle Quantities */
           var stPills = document.querySelectorAll('[data-action="cellar-status-filter"]');
           for (var sp = 0; sp < stPills.length; sp++) {
-            stPills[sp].classList.toggle('active', (stPills[sp].getAttribute('data-status') || '') === state.cellarStatusFilter);
+            var sKey = stPills[sp].getAttribute('data-status') || '';
+            var sLabel = sKey === '' ? '전체' : sKey;
+            stPills[sp].textContent = sLabel + ' (' + (statusCounts[sKey] || 0) + ')';
+            stPills[sp].classList.toggle('active', sKey === state.cellarStatusFilter);
           }
 
           /* Populate Distillery Filter Dropdown */
@@ -2204,11 +2225,28 @@
           }
 
           /* Apply Filters */
-          var filtered = cellars.filter(function (b) {
-            if (state.cellarDistFilter && normalizeDistillery(b).toLowerCase() !== state.cellarDistFilter.toLowerCase()) return false;
+          var filtered = distScoped.filter(function (b) {
             if (state.cellarStatusFilter && b.status !== state.cellarStatusFilter) return false;
             return true;
           });
+
+          /* Update Selected Status Summary Readout */
+          var sumEl = $('cellarStatusSummary');
+          if (sumEl) {
+            var fQty = 0, fVal = 0;
+            filtered.forEach(function (b) {
+              var q = Math.max(1, Number(b.qty) || 1);
+              fQty += q;
+              fVal += getUnitPrice(b) * q;
+            });
+            var activeLabel = state.cellarStatusFilter ? state.cellarStatusFilter : '전체';
+            var distPrefix = state.cellarDistFilter ? '[' + esc(state.cellarDistFilter) + '] ' : '';
+            sumEl.innerHTML =
+              '<span>' + distPrefix + '<strong style="color:var(--accent-hi);">' + esc(activeLabel) + '</strong> 선택: ' +
+              '<strong style="color:var(--text);">' + filtered.length + '종</strong> · ' +
+              '<strong style="color:var(--accent-hi);">' + fQty + '병</strong> · ' +
+              '추정가 합계 <strong style="color:var(--accent-hi);">' + fmtWon(fVal) + '</strong></span>';
+          }
 
           if (!filtered.length) {
             wrap.innerHTML = '<div class="empty-state">선택한 필터 조건에 해당하는 위스키가 없습니다.</div>';
