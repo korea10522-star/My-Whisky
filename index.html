@@ -505,6 +505,10 @@
     .chk-row input { width: 16px; height: 16px; accent-color: var(--accent); }
 
     /* PERFECTLY CENTERED MODALS */
+    body.modal-open {
+      overflow: hidden;
+      touch-action: none;
+    }
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -516,34 +520,77 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
       box-sizing: border-box;
+      overflow: hidden;
       pointer-events: none;
     }
     .modal-backdrop.is-open {
       display: flex;
       pointer-events: auto;
     }
+    .modal-card,
     .modal-panel {
+      display: flex;
+      flex-direction: column;
       width: 100%;
-      max-width: 540px;
-      max-height: 90vh;
-      overflow-y: auto;
+      max-width: 560px;
+      max-height: min(88dvh, 760px);
+      overflow: hidden;
       margin: 0 auto;
       background: #1b1613;
       border: 1px solid rgba(212, 163, 89, 0.35);
       border-radius: 16px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-      padding: 24px;
+      padding: 0;
       box-sizing: border-box;
     }
+    .modal-header,
     .modal-head {
+      flex-shrink: 0;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      gap: 10px;
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(212, 163, 89, 0.16);
+      background: #1b1613;
     }
-    .modal-title { font-size: 1.2rem; font-weight: 700; color: var(--accent-hi); }
+    .modal-title { font-size: 1.15rem; font-weight: 700; color: var(--accent-hi); }
+    .modal-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      padding: 14px 18px;
+    }
+    .modal-body::-webkit-scrollbar { width: 6px; }
+    .modal-body::-webkit-scrollbar-track { background: rgba(15, 13, 11, 0.5); border-radius: 999px; }
+    .modal-body::-webkit-scrollbar-thumb { background: rgba(212, 163, 89, 0.38); border-radius: 999px; }
+    .modal-body::-webkit-scrollbar-thumb:hover { background: rgba(235, 195, 126, 0.6); }
+    .modal-footer {
+      flex-shrink: 0;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-top: 1px solid rgba(212, 163, 89, 0.16);
+      background: #16120f;
+    }
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 480px) {
+      .form-grid-2 { gap: 8px; }
+    }
+    .modal-body .fld { margin-bottom: 4px; font-size: 0.74rem; }
+    .modal-body .input,
+    .modal-body .select { padding: 8px 10px; font-size: 0.85rem; }
+    .modal-body .textarea { padding: 8px 10px; font-size: 0.84rem; }
 
     /* Toast */
     .toast-wrap {
@@ -835,105 +882,227 @@
 
   <!-- MODAL 1: EDIT BOTTLE (Centered Viewport Backdrop) -->
   <div id="edit-bottle-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editBottleModalTitle">
-    <div class="modal-panel">
-      <div class="modal-head">
+    <div class="modal-card modal-panel">
+      <div class="modal-header">
         <div id="editBottleModalTitle" class="modal-title serif">위스키 정보 수정</div>
-        <button type="button" class="btn btn-secondary btn-xs" data-action="close-modal" data-modal="edit-bottle-modal">닫기</button>
+        <button type="button" class="btn btn-secondary btn-xs" data-action="close-modal" data-modal="edit-bottle-modal" aria-label="닫기">×</button>
       </div>
-      <input type="hidden" id="editBottleId" />
+      <div class="modal-body">
+        <input type="hidden" id="editBottleId" />
 
-      <div style="margin-bottom:10px;">
-        <label class="fld" for="editName">위스키명 *</label>
-        <input id="editName" class="input" type="text" placeholder="예: 맥캘란 18년 쉐리 오크" />
-      </div>
+        <div style="margin-bottom:8px;">
+          <label class="fld" for="editName">위스키명 *</label>
+          <input id="editName" class="input" type="text" placeholder="예: 맥캘란 18년 쉐리 오크" />
+        </div>
 
-      <div class="grid-2" style="margin-bottom:10px;">
-        <div>
+        <div style="margin-bottom:8px;">
           <label class="fld" for="editDistillery">증류소</label>
-          <select id="editDistillerySelect" class="select" style="margin-bottom:6px; padding:7px 10px; font-size:0.82rem;" aria-label="증류소 목록에서 선택">
-            <option value="">목록에서 빠른 선택...</option>
-          </select>
-          <input id="editDistillery" class="input" type="text" list="distilleryDatalist" placeholder="예: The Macallan" />
+          <div class="form-grid-2">
+            <select id="editDistillerySelect" class="select" aria-label="증류소 목록에서 선택">
+              <option value="">목록에서 빠른 선택...</option>
+            </select>
+            <input id="editDistillery" class="input" type="text" list="distilleryDatalist" placeholder="예: The Macallan" />
+          </div>
           <datalist id="distilleryDatalist"></datalist>
         </div>
-        <div>
-          <label class="fld" for="editAgeOrYear">숙성년수 / 빈티지</label>
-          <input id="editAgeOrYear" class="input" type="text" placeholder="예: 18Y / 1988 / Batch 1" />
-        </div>
-      </div>
 
-      <div class="grid-2" style="margin-bottom:10px;">
-        <div>
-          <label class="fld" for="editQty">수량 (병)</label>
-          <input id="editQty" class="input" type="number" min="1" step="1" />
+        <div class="form-grid-2" style="margin-bottom:8px;">
+          <div>
+            <label class="fld" for="editAgeOrYear">숙성년수 / 빈티지</label>
+            <input id="editAgeOrYear" class="input" type="text" placeholder="예: 18Y / 1988" />
+          </div>
+          <div>
+            <label class="fld" for="editQty">수량 (병)</label>
+            <input id="editQty" class="input" type="number" min="1" step="1" />
+          </div>
         </div>
-        <div>
-          <label class="fld" for="editStatus">상태</label>
-          <select id="editStatus" class="select">
-            <option value="미개봉">미개봉</option>
-            <option value="개봉">개봉</option>
-            <option value="바틀킬">바틀킬</option>
-          </select>
-        </div>
-      </div>
 
-      <div class="card-soft" style="margin-bottom:10px;">
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-          <span style="font-size:0.78rem; font-weight:700; color:var(--accent-hi);">금액 / 추정가 설정 (원)</span>
-          <button type="button" class="btn btn-soft btn-xs" data-action="edit-apply-priority-price">우선순위 기준 추정가 자동 적용</button>
-        </div>
-        <div class="grid-2" style="margin-bottom:8px;">
+        <div class="form-grid-2" style="margin-bottom:8px;">
           <div>
-            <label class="fld" for="editDomesticPrice">1순위: 국내 판매가 (KRW)</label>
-            <input id="editDomesticPrice" class="input" type="number" min="0" step="1000" placeholder="0" />
-          </div>
-          <div>
-            <label class="fld" for="editTaiwanPrice">2순위(카발란): 대만 판매가 (KRW)</label>
-            <input id="editTaiwanPrice" class="input" type="number" min="0" step="1000" placeholder="0" />
-          </div>
-        </div>
-        <div class="grid-3">
-          <div>
-            <label class="fld" for="editForeignPrice">3순위: 해외 일반가 (KRW)</label>
-            <input id="editForeignPrice" class="input" type="number" min="0" step="1000" placeholder="0" />
-          </div>
-          <div>
-            <label class="fld" for="editDutyFreePrice">4순위: 면세가 (KRW)</label>
-            <input id="editDutyFreePrice" class="input" type="number" min="0" step="1000" placeholder="0" />
+            <label class="fld" for="editStatus">상태</label>
+            <select id="editStatus" class="select">
+              <option value="미개봉">미개봉</option>
+              <option value="개봉">개봉</option>
+              <option value="바틀킬">바틀킬</option>
+            </select>
           </div>
           <div>
             <label class="fld" for="editEstimatedPrice">최종 추정가 (직접 입력)</label>
-            <div style="display:flex; gap:6px;">
-              <select id="editInputCurrency" class="select" style="width:108px; flex-shrink:0; padding:8px 6px; font-size:0.8rem;" aria-label="입력 통화 선택">
+            <div style="display:flex; gap:5px;">
+              <select id="editInputCurrency" class="select" style="width:92px; flex-shrink:0; padding:8px 5px; font-size:0.78rem;" aria-label="입력 통화 선택">
                 <option value="KRW">KRW 원</option>
-                <option value="TWD">TWD 대만달러</option>
+                <option value="TWD">TWD 대만</option>
                 <option value="USD">USD 달러</option>
-                <option value="JPY">JPY 엔화</option>
+                <option value="JPY">JPY 엔</option>
                 <option value="GBP">GBP 파운드</option>
                 <option value="EUR">EUR 유로</option>
-                <option value="HKD">HKD 홍콩달러</option>
+                <option value="HKD">HKD 홍콩</option>
               </select>
               <input id="editEstimatedPrice" class="input" type="number" min="0" step="any" placeholder="0" style="border-color:var(--border-hi);" />
             </div>
           </div>
         </div>
-        <div id="editFxPreview" style="margin-top:6px; font-size:0.78rem; color:var(--accent-hi); font-weight:600;"></div>
-        <div id="editPriceBasisBadge" style="margin-top:4px; font-size:0.74rem; color:var(--muted);">적용 기준: 미입력</div>
-      </div>
 
-      <div style="margin-bottom:10px;">
-        <label class="fld" for="editDescription">위스키 설명 &amp; 특징</label>
-        <textarea id="editDescription" class="textarea" style="min-height:76px;" placeholder="증류소 배경, 캐스크 특징, 테이스팅 요약 등"></textarea>
-      </div>
+        <div class="card-soft" style="margin-bottom:8px; padding:10px 12px;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+            <span style="font-size:0.75rem; font-weight:700; color:var(--accent-hi);">우선순위 참고가 (KRW)</span>
+            <button type="button" class="btn btn-soft btn-xs" data-action="edit-apply-priority-price">우선순위 자동 적용</button>
+          </div>
+          <div class="form-grid-2" style="margin-bottom:6px;">
+            <div>
+              <label class="fld" for="editDomesticPrice">1순위: 국내 판매가</label>
+              <input id="editDomesticPrice" class="input" type="number" min="0" step="1000" placeholder="0" />
+            </div>
+            <div>
+              <label class="fld" for="editTaiwanPrice">2순위(카발란): 대만 판매가</label>
+              <input id="editTaiwanPrice" class="input" type="number" min="0" step="1000" placeholder="0" />
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div>
+              <label class="fld" for="editForeignPrice">3순위: 해외 일반가</label>
+              <input id="editForeignPrice" class="input" type="number" min="0" step="1000" placeholder="0" />
+            </div>
+            <div>
+              <label class="fld" for="editDutyFreePrice">4순위: 면세가</label>
+              <input id="editDutyFreePrice" class="input" type="number" min="0" step="1000" placeholder="0" />
+            </div>
+          </div>
+          <div id="editFxPreview" style="margin-top:5px; font-size:0.76rem; color:var(--accent-hi); font-weight:600;"></div>
+          <div id="editPriceBasisBadge" style="margin-top:2px; font-size:0.72rem; color:var(--muted);">적용 기준: 미입력</div>
+        </div>
 
-      <div style="margin-bottom:14px;">
-        <label class="fld" for="editNotes">메모</label>
-        <textarea id="editNotes" class="textarea" style="min-height:60px;" placeholder="구매처, 참고 시세 출처, 개인 메모 등"></textarea>
-      </div>
+        <div style="margin-bottom:8px;">
+          <label class="fld" for="editDescription">위스키 설명 &amp; 특징</label>
+          <textarea id="editDescription" class="textarea" style="min-height:60px;" placeholder="증류소 배경, 캐스크 특징, 테이스팅 요약 등"></textarea>
+        </div>
 
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <div>
+          <label class="fld" for="editNotes">메모</label>
+          <textarea id="editNotes" class="textarea" style="min-height:48px;" placeholder="구매처, 참고 시세 출처, 개인 메모 등"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
         <button type="button" class="btn btn-secondary btn-sm" data-action="close-modal" data-modal="edit-bottle-modal">취소</button>
         <button type="button" class="btn btn-primary btn-sm" data-action="edit-bottle-save">수정 내용 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: DISTILLERY MANAGEMENT (Centered Viewport Backdrop) -->
+  <div id="distillery-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="distilleryModalTitle">
+    <div class="modal-card modal-panel">
+      <div class="modal-header">
+        <div id="distilleryModalTitle" class="modal-title serif">증류소 목록 관리</div>
+        <button type="button" class="btn btn-secondary btn-xs" data-action="close-modal" data-modal="distillery-modal" aria-label="닫기">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">
+          자주 쓰는 증류소 이름을 등록하고 정리하세요. 인라인에서 이름을 바꾼 뒤 <strong>저장</strong>을 누르면 <strong>My Whisky</strong>의 해당 보틀들도 일괄 변경됩니다.
+        </p>
+
+        <div class="card-soft" style="margin-bottom:10px; border-color:var(--border-hi);">
+          <div style="font-size:0.8rem; font-weight:700; color:var(--accent-hi); margin-bottom:8px;">증류소 일괄 변경</div>
+          <div class="form-grid-2" style="margin-bottom:8px;">
+            <div>
+              <label class="fld" for="distBulkFrom">변경할 기존 증류소</label>
+              <select id="distBulkFrom" class="select">
+                <option value="">기존 증류소 선택...</option>
+              </select>
+            </div>
+            <div>
+              <label class="fld" for="distBulkTo">새 증류소명 (직접 입력/선택)</label>
+              <input id="distBulkTo" class="input" type="text" list="distilleryDatalist" placeholder="예: The Macallan" />
+            </div>
+          </div>
+          <button type="button" class="btn btn-soft btn-sm" style="width:100%;" data-action="dist-bulk-apply">일괄 변경 적용</button>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <input id="distAddInput" class="input" type="text" placeholder="새 증류소명 (예: The Macallan, Kavalan)" />
+          <button type="button" class="btn btn-primary btn-sm" data-action="dist-add">추가</button>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+          <span id="distListCount" style="font-size:0.78rem; color:var(--muted);">총 0개 증류소</span>
+          <button type="button" class="btn btn-secondary btn-xs" data-action="dist-sync-bottles">보틀에서 자동 불러오기</button>
+        </div>
+
+        <div id="distListWrap" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-action="close-modal" data-modal="distillery-modal">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: API SETTINGS (Centered Viewport Backdrop) -->
+  <div id="api-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+    <div class="modal-card modal-panel">
+      <div class="modal-header">
+        <div id="apiModalTitle" class="modal-title serif">API 설정</div>
+        <button type="button" class="btn btn-secondary btn-xs" data-action="close-modal" data-modal="api-modal" aria-label="닫기">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">
+          Gemini API 키는 브라우저 <code>localStorage</code>(<code>dram_archive_gemini_api_key</code>)에만 저장됩니다.
+          기본 모델은 <code>gemini-3.5-flash-lite</code>이며, 연결 테스트 시 <code>/v1beta/models</code>에서 사용 가능한 모델을 자동 탐색합니다.
+        </p>
+        <label class="fld" for="apiKeyInput">Gemini API Key</label>
+        <input id="apiKeyInput" class="input" type="password" placeholder="AIza..." style="margin-bottom:10px;" />
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <button type="button" class="btn btn-primary btn-sm" data-action="api-save">저장</button>
+          <button type="button" id="btnApiTest" class="btn btn-secondary btn-sm" data-action="api-test">연결 테스트</button>
+          <button type="button" class="btn btn-danger btn-sm" data-action="api-clear">키 삭제</button>
+        </div>
+        <div id="apiTestBanner" class="banner hidden" style="margin-bottom:12px;"></div>
+
+        <div class="card-soft" style="margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <div style="font-size:0.84rem; font-weight:700; color:var(--accent-hi);">환율 설정 (2026.12.29 기준)</div>
+            <button type="button" class="btn btn-secondary btn-xs" data-action="fx-reset">기본값 복원</button>
+          </div>
+          <p style="font-size:0.74rem; color:var(--muted); margin-bottom:8px;">
+            해외 화폐(TWD·USD·JPY·GBP·EUR·HKD) 1단위당 원화(KRW) 환율입니다. (예: 100 JPY ≈ 818 KRW)
+          </p>
+          <div class="grid-3" style="margin-bottom:10px;">
+            <div>
+              <label class="fld" for="fxRateTWD">TWD (NT$)</label>
+              <input id="fxRateTWD" class="input" type="number" step="0.01" min="0" />
+            </div>
+            <div>
+              <label class="fld" for="fxRateUSD">USD ($)</label>
+              <input id="fxRateUSD" class="input" type="number" step="0.01" min="0" />
+            </div>
+            <div>
+              <label class="fld" for="fxRateJPY">JPY (¥ / 1엔)</label>
+              <input id="fxRateJPY" class="input" type="number" step="0.01" min="0" />
+            </div>
+            <div>
+              <label class="fld" for="fxRateGBP">GBP (£)</label>
+              <input id="fxRateGBP" class="input" type="number" step="0.01" min="0" />
+            </div>
+            <div>
+              <label class="fld" for="fxRateEUR">EUR (€)</label>
+              <input id="fxRateEUR" class="input" type="number" step="0.01" min="0" />
+            </div>
+            <div>
+              <label class="fld" for="fxRateHKD">HKD (HK$)</label>
+              <input id="fxRateHKD" class="input" type="number" step="0.01" min="0" />
+            </div>
+          </div>
+          <button type="button" class="btn btn-soft btn-sm" data-action="fx-save">환율 저장</button>
+          <div id="fxSaveBanner" class="banner hidden" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="card-soft" style="border-color:rgba(248,113,113,0.35);">
+          <div style="font-size:0.82rem; font-weight:700; color:#FCA5A5; margin-bottom:4px;">전체 데이터 초기화</div>
+          <p style="font-size:0.76rem; color:var(--muted); margin-bottom:8px;">보관함 데이터 및 API 키를 모두 영구 삭제합니다.</p>
+          <div id="apiResetWrap"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-action="close-modal" data-modal="api-modal">닫기</button>
       </div>
     </div>
   </div>
@@ -1555,153 +1724,24 @@
         }
 
         /* ---------- Modals ---------- */
+        function syncBodyModalLock() {
+          var anyOpen = Boolean(document.querySelector('.modal-backdrop.is-open'));
+          document.body.classList.toggle('modal-open', anyOpen);
+        }
         function openModal(id) {
           var el = $(id);
-          if (el) el.classList.add('is-open');
+          if (el) {
+            el.classList.add('is-open');
+            var body = el.querySelector('.modal-body');
+            if (body) body.scrollTop = 0;
+            syncBodyModalLock();
+          }
         }
         function closeModal(id) {
           var el = $(id);
-          if (el) el.classList.remove('is-open');
-        }
-
-        /* ---------- Gemini API Helper ---------- */
-        function extractJson(text) {
-          var cleaned = String(text || '').replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
-          var start = cleaned.indexOf('[');
-          var objStart = cleaned.indexOf('{');
-          if (objStart !== -1 && (start === -1 || objStart < start)) start = objStart;
-          if (start > 0) cleaned = cleaned.slice(start);
-          return JSON.parse(cleaned);
-        }
-
-        function getAvailableGeminiModel(key) {
-          return fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(key))
-            .then(function (resp) {
-              return resp.json().catch(function () { return {}; }).then(function (data) {
-                if (!resp.ok) {
-                  var msg = data && data.error && data.error.message ? ' — ' + data.error.message : '';
-                  throw new Error('HTTP ' + resp.status + msg);
-                }
-                var list = (data && Array.isArray(data.models) ? data.models : []).filter(function (m) {
-                  var methods = m && Array.isArray(m.supportedGenerationMethods) ? m.supportedGenerationMethods : [];
-                  return methods.indexOf('generateContent') !== -1 && String(m.name || '').indexOf('gemini') !== -1;
-                }).map(function (m) { return String(m.name).replace(/^models\//, ''); });
-
-                if (!list.length) throw new Error('사용 가능한 Gemini 모델이 없습니다.');
-
-                for (var i = 0; i < MODEL_PRIORITY.length; i++) {
-                  if (list.indexOf(MODEL_PRIORITY[i]) !== -1) {
-                    safeSetItem(KEYS.API_MODEL, MODEL_PRIORITY[i]);
-                    return MODEL_PRIORITY[i];
-                  }
-                }
-                var flash = list.find(function (n) { return n.indexOf('flash') !== -1; });
-                var chosen = flash || list[0];
-                safeSetItem(KEYS.API_MODEL, chosen);
-                return chosen;
-              });
-            });
-        }
-
-        function callGemini(body, isRetry) {
-          var key = getApiKey();
-          if (!key) return Promise.reject(new Error('API 키가 설정되지 않았습니다.'));
-          var model = getSavedModel();
-          var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key);
-
-          return fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body)
-          }).then(function (resp) {
-            return resp.json().catch(function () { return {}; }).then(function (data) {
-              if (!resp.ok) {
-                if (resp.status === 404 && !isRetry) {
-                  return getAvailableGeminiModel(key).then(function () {
-                    return callGemini(body, true);
-                  });
-                }
-                var msg = data && data.error && data.error.message ? ' — ' + data.error.message : '';
-                throw new Error('HTTP ' + resp.status + msg);
-              }
-              return data;
-            });
-          });
-        }
-
-        /* ---------- Image Compression ---------- */
-        function compressImageFile(file, maxDim, quality, cb) {
-          var reader = new FileReader();
-          reader.onload = function (ev) {
-            var img = new Image();
-            img.onload = function () {
-              var w = img.width, h = img.height;
-              if (w > maxDim || h > maxDim) {
-                var ratio = Math.min(maxDim / w, maxDim / h);
-                w = Math.round(w * ratio);
-                h = Math.round(h * ratio);
-              }
-              var canvas = document.createElement('canvas');
-              canvas.width = w; canvas.height = h;
-              var ctx = canvas.getContext('2d');
-              ctx.drawImage(img, 0, 0, w, h);
-              cb(canvas.toDataURL('image/jpeg', quality));
-            };
-            img.src = ev.target.result;
-          };
-          reader.readAsDataURL(file);
-        }
-
-        /* ---------- Inline SVG 6-Axis Radar Chart ---------- */
-        function renderRadarSvg(flavor) {
-          var f = flavor || { sweetness: 50, sherry: 50, body: 50, smoke: 50, spice: 50, fruit: 50 };
-          var axes = [
-            { label: '단맛', val: Number(f.sweetness) || 0 },
-            { label: '쉐리', val: Number(f.sherry) || 0 },
-            { label: '바디', val: Number(f.body) || 0 },
-            { label: '피트', val: Number(f.smoke) || 0 },
-            { label: '스파이스', val: Number(f.spice) || 0 },
-            { label: '과실향', val: Number(f.fruit) || 0 }
-          ];
-          var cx = 130, cy = 120, rMax = 78;
-          var rings = [0.25, 0.5, 0.75, 1].map(function (ratio) {
-            var pts = axes.map(function (_, i) {
-              var a = (Math.PI * 2 * i) / 6 - Math.PI / 2;
-              return (cx + Math.cos(a) * rMax * ratio).toFixed(1) + ',' + (cy + Math.sin(a) * rMax * ratio).toFixed(1);
-            }).join(' ');
-            return '<polygon points="' + pts + '" fill="none" stroke="rgba(212,163,89,0.18)" stroke-width="1" />';
-          }).join('');
-          var spokes = axes.map(function (ax, i) {
-            var a = (Math.PI * 2 * i) / 6 - Math.PI / 2;
-            var x = cx + Math.cos(a) * rMax;
-            var y = cy + Math.sin(a) * rMax;
-            var lx = cx + Math.cos(a) * (rMax + 20);
-            var ly = cy + Math.sin(a) * (rMax + 18);
-            return '<line x1="' + cx + '" y1="' + cy + '" x2="' + x.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="rgba(212,163,89,0.16)" stroke-width="1" />' +
-              '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" fill="#D8CEBF" font-size="11" text-anchor="middle" dominant-baseline="middle">' + esc(ax.label) + '</text>';
-          }).join('');
-          var polyPts = axes.map(function (ax, i) {
-            var a = (Math.PI * 2 * i) / 6 - Math.PI / 2;
-            var ratio = Math.max(0, Math.min(100, ax.val)) / 100;
-            return (cx + Math.cos(a) * rMax * ratio).toFixed(1) + ',' + (cy + Math.sin(a) * rMax * ratio).toFixed(1);
-          }).join(' ');
-          return '<svg viewBox="0 0 260 240" width="100%" style="max-width:280px; display:block; margin:0 auto;" role="img" aria-label="6축 플레이버 레이더 차트">' +
-            rings + spokes +
-            '<polygon points="' + polyPts + '" fill="rgba(212,163,89,0.28)" stroke="#EBC37E" stroke-width="2" />' +
-            '</svg>';
-        }
-
-        /* ---------- Reset Control Renderer ---------- */
-        function renderResetControl(wrapId, flagKey) {
-          var wrap = $(wrapId);
-          if (!wrap) return;
-          if (state[flagKey]) {
-            wrap.innerHTML =
-              '<button type="button" class="btn btn-secondary btn-xs" data-action="reset-cancel" data-flag="' + flagKey + '">취소</button> ' +
-              '<button type="button" class="btn btn-danger btn-xs" data-action="reset-confirm">삭제 확인</button>';
-          } else {
-            wrap.innerHTML =
-              '<button type="button" class="btn btn-danger btn-sm" data-action="reset-ask" data-flag="' + flagKey + '">전체 데이터 초기화</button>';
+          if (el) {
+            el.classList.remove('is-open');
+            syncBodyModalLock();
           }
         }
 
@@ -2538,6 +2578,7 @@
           if (!btn) {
             if (e.target.classList && e.target.classList.contains('modal-backdrop')) {
               e.target.classList.remove('is-open');
+              syncBodyModalLock();
             }
             return;
           }
