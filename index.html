@@ -31,6 +31,8 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
       line-height: 1.5;
       min-height: 100vh;
+      width: 100%;
+      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
     .serif { font-family: Georgia, "Times New Roman", "Batang", serif; }
@@ -502,39 +504,44 @@
     }
     .chk-row input { width: 16px; height: 16px; accent-color: var(--accent); }
 
-    /* Modal — strictly non-blocking when closed */
-    .modal-overlay {
-      display: none;
-      pointer-events: none;
+    /* PERFECTLY CENTERED MODALS */
+    .modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 100;
-      background: rgba(0, 0, 0, 0.72);
+      width: 100vw;
+      height: 100vh;
+      z-index: 1000;
+      background: rgba(8, 6, 5, 0.78);
       backdrop-filter: blur(4px);
+      display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
+      box-sizing: border-box;
+      pointer-events: none;
     }
-    .modal-overlay.is-open {
+    .modal-backdrop.is-open {
       display: flex;
       pointer-events: auto;
     }
     .modal-panel {
       width: 100%;
-      max-width: 560px;
+      max-width: 540px;
       max-height: 90vh;
       overflow-y: auto;
-      background: var(--card);
-      border: 1px solid var(--border-hi);
-      border-radius: var(--radius);
-      padding: 20px;
+      margin: 0 auto;
+      background: #1b1613;
+      border: 1px solid rgba(212, 163, 89, 0.35);
+      border-radius: 16px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      padding: 24px;
+      box-sizing: border-box;
     }
     .modal-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
     .modal-title { font-size: 1.2rem; font-weight: 700; color: var(--accent-hi); }
 
@@ -544,7 +551,7 @@
       bottom: 20px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 200;
+      z-index: 2000;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -554,7 +561,7 @@
       background: #231D16;
       border: 1px solid var(--border-hi);
       color: var(--text);
-      padding: 10px 16px;
+      padding: 10px 18px;
       border-radius: 999px;
       font-size: 0.84rem;
       font-weight: 600;
@@ -657,7 +664,7 @@
       <div class="page-head">
         <div>
           <h1 class="page-title serif">일괄 등록</h1>
-          <p class="page-desc">텍스트·CSV 목록을 분리(API 불필요)하거나 Gemini API로 분석·추정가 조회 후 My Whisky 보관함에 한 번에 저장하세요. 추정가는 <strong>1. 국내 판매가 → 2. 카발란 대만 판매가 → 3. 해외 판매가 → 4. 면세가</strong> 우선순위로 적용됩니다.</p>
+          <p class="page-desc">텍스트·CSV·JSON 목록을 분리(API 불필요)하거나 Gemini API로 분석 후 My Whisky 보관함에 한 번에 저장하세요. 추정가는 <strong>1. 국내 판매가 → 2. 카발란 대만 판매가 → 3. 해외 판매가 → 4. 면세가</strong> 우선순위로 적용됩니다.</p>
         </div>
       </div>
 
@@ -675,7 +682,7 @@
         <div style="display:flex; flex-direction:column; gap:8px; margin:12px 0;">
           <label class="chk-row">
             <input type="checkbox" id="batchAiAutoSpec" checked />
-            <span>AI 분석 시 증류소·스펙·설명·국내/해외 최저 추정가 자동 채우기</span>
+            <span>AI 분석 시 증류소·스펙·설명·우선순위 추정가 자동 채우기</span>
           </label>
           <label class="chk-row">
             <input type="checkbox" id="batchAiAutoCommit" />
@@ -728,7 +735,7 @@
           <button type="button" id="btnTogglePhotoCard" class="btn btn-secondary btn-xs" data-action="batch-toggle-photo">열기</button>
         </div>
         <div id="batchPhotoBody" class="hidden" style="margin-top:12px;">
-          <p style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">위스키 병 여러 장을 올려 Gemini Vision으로 이름·스펙·설명·국내/해외 최저 추정가를 일괄 추출합니다.</p>
+          <p style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">위스키 병 여러 장을 올려 Gemini Vision으로 이름·스펙·설명·우선순위 추정가를 일괄 추출합니다.</p>
           <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px;">
             <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
               사진 선택 (다중 가능)
@@ -780,7 +787,7 @@
       <div class="page-head">
         <div>
           <h1 class="page-title serif">My Whisky</h1>
-          <p class="page-desc">보관함의 수량, 상태(미개봉 → 개봉 → 바틀킬), 추정 보유 가치 및 위스키 설명을 관리하세요.</p>
+          <p class="page-desc">보관함의 수량, 상태(미개봉 → 개봉 → 바틀킬), 추정 보유 가치, 증류소 구분 및 위스키 설명을 관리하세요.</p>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
           <button type="button" class="btn btn-secondary btn-sm" data-action="export-json">JSON 백업</button>
@@ -821,12 +828,12 @@
     </section>
   </main>
 
-  <!-- MODAL: EDIT BOTTLE -->
-  <div id="editBottleModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="editBottleModalTitle">
+  <!-- MODAL 1: EDIT BOTTLE (Centered Viewport Backdrop) -->
+  <div id="edit-bottle-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editBottleModalTitle">
     <div class="modal-panel">
       <div class="modal-head">
         <div id="editBottleModalTitle" class="modal-title serif">위스키 정보 수정</div>
-        <button type="button" class="btn btn-secondary btn-xs" data-action="close-modal" data-modal="editBottleModal">닫기</button>
+        <button type="button" class="btn btn-secondary btn-xs" data-action="close-modal" data-modal="edit-bottle-modal">닫기</button>
       </div>
       <input type="hidden" id="editBottleId" />
 
@@ -839,13 +846,13 @@
         <div>
           <label class="fld" for="editDistillery">증류소</label>
           <select id="editDistillerySelect" class="select" style="margin-bottom:6px; padding:7px 10px; font-size:0.82rem;" aria-label="증류소 목록에서 선택">
-            <option value="">목록에서 선택...</option>
+            <option value="">목록에서 빠른 선택...</option>
           </select>
           <input id="editDistillery" class="input" type="text" list="distilleryDatalist" placeholder="예: The Macallan" />
           <datalist id="distilleryDatalist"></datalist>
         </div>
         <div>
-          <label class="fld" for="editAgeOrYear">숙성 / 빈티지</label>
+          <label class="fld" for="editAgeOrYear">숙성년수 / 빈티지</label>
           <input id="editAgeOrYear" class="input" type="text" placeholder="예: 18Y / 1988 / Batch 1" />
         </div>
       </div>
@@ -872,48 +879,33 @@
         </div>
         <div class="grid-2" style="margin-bottom:8px;">
           <div>
-            <label class="fld" for="editDomesticPrice">1순위: 국내 판매가</label>
+            <label class="fld" for="editDomesticPrice">1순위: 국내 판매가 (KRW)</label>
             <input id="editDomesticPrice" class="input" type="number" min="0" step="1000" placeholder="0" />
           </div>
           <div>
-            <label class="fld" for="editTaiwanPrice">2순위(카발란): 대만 판매가</label>
+            <label class="fld" for="editTaiwanPrice">2순위(카발란): 대만 판매가 (KRW)</label>
             <input id="editTaiwanPrice" class="input" type="number" min="0" step="1000" placeholder="0" />
           </div>
         </div>
         <div class="grid-3">
           <div>
-            <label class="fld" for="editForeignPrice">3순위: 해외 판매가</label>
+            <label class="fld" for="editForeignPrice">3순위: 해외 일반가 (KRW)</label>
             <input id="editForeignPrice" class="input" type="number" min="0" step="1000" placeholder="0" />
           </div>
           <div>
-            <label class="fld" for="editDutyFreePrice">4순위: 면세가 (최하순위)</label>
+            <label class="fld" for="editDutyFreePrice">4순위: 면세가 (KRW)</label>
             <input id="editDutyFreePrice" class="input" type="number" min="0" step="1000" placeholder="0" />
           </div>
           <div>
-            <label class="fld" for="editEstimatedPrice">최종 추정가/구매가</label>
+            <label class="fld" for="editEstimatedPrice">최종 추정가 (KRW)</label>
             <input id="editEstimatedPrice" class="input" type="number" min="0" step="1000" placeholder="0" style="border-color:var(--border-hi);" />
           </div>
         </div>
         <div id="editPriceBasisBadge" style="margin-top:6px; font-size:0.74rem; color:var(--muted);">적용 기준: 미입력</div>
       </div>
-        <div class="grid-3">
-          <div>
-            <label class="fld" for="editDomesticPrice">국내 추정가</label>
-            <input id="editDomesticPrice" class="input" type="number" min="0" step="1000" placeholder="0" />
-          </div>
-          <div>
-            <label class="fld" for="editForeignPrice">해외 추정가</label>
-            <input id="editForeignPrice" class="input" type="number" min="0" step="1000" placeholder="0" />
-          </div>
-          <div>
-            <label class="fld" for="editEstimatedPrice">최종 추정가/구매가</label>
-            <input id="editEstimatedPrice" class="input" type="number" min="0" step="1000" placeholder="0" style="border-color:var(--border-hi);" />
-          </div>
-        </div>
-      </div>
 
       <div style="margin-bottom:10px;">
-        <label class="fld" for="editDescription">위스키 설명 / 특징</label>
+        <label class="fld" for="editDescription">위스키 설명 &amp; 특징</label>
         <textarea id="editDescription" class="textarea" style="min-height:76px;" placeholder="증류소 배경, 캐스크 특징, 테이스팅 요약 등"></textarea>
       </div>
 
@@ -923,21 +915,21 @@
       </div>
 
       <div style="display:flex; justify-content:flex-end; gap:8px;">
-        <button type="button" class="btn btn-secondary btn-sm" data-action="close-modal" data-modal="editBottleModal">취소</button>
-        <button type="button" class="btn btn-primary btn-sm" data-action="edit-bottle-save">저장</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-action="close-modal" data-modal="edit-bottle-modal">취소</button>
+        <button type="button" class="btn btn-primary btn-sm" data-action="edit-bottle-save">수정 내용 저장</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: DISTILLERY MANAGEMENT -->
-  <div id="distillery-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="distilleryModalTitle">
-    <div class="modal-panel" style="max-width:540px;">
+  <!-- MODAL 2: DISTILLERY MANAGEMENT (Centered Viewport Backdrop) -->
+  <div id="distillery-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="distilleryModalTitle">
+    <div class="modal-panel">
       <div class="modal-head">
         <div id="distilleryModalTitle" class="modal-title serif">증류소 목록 관리</div>
         <button type="button" class="btn btn-secondary btn-xs" data-action="close-modal" data-modal="distillery-modal">닫기</button>
       </div>
       <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">
-        자주 쓰는 증류소 이름을 등록하고 정리하세요. 이름을 변경하면 <strong>My Whisky</strong>에 저장된 해당 증류소 보틀들의 이름도 한 번에 변경됩니다.
+        자주 쓰는 증류소 이름을 등록하고 정리하세요. 인라인에서 이름을 바꾼 뒤 <strong>저장</strong>을 누르면 <strong>My Whisky</strong>의 해당 보틀들도 일괄 변경됩니다.
       </p>
 
       <div style="display:flex; gap:8px; margin-bottom:10px;">
@@ -954,12 +946,12 @@
     </div>
   </div>
 
-  <!-- MODAL: API SETTINGS -->
-  <div id="apiModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
-    <div class="modal-panel" style="max-width:520px;">
+  <!-- MODAL 3: API SETTINGS (Centered Viewport Backdrop) -->
+  <div id="api-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+    <div class="modal-panel">
       <div class="modal-head">
         <div id="apiModalTitle" class="modal-title serif">API 설정</div>
-        <button type="button" class="btn btn-secondary btn-xs" data-action="close-modal" data-modal="apiModal">닫기</button>
+        <button type="button" class="btn btn-secondary btn-xs" data-action="close-modal" data-modal="api-modal">닫기</button>
       </div>
       <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">
         Gemini API 키는 브라우저 <code>localStorage</code>(<code>dram_archive_gemini_api_key</code>)에만 저장됩니다.
@@ -1012,11 +1004,13 @@
         var REF_DB = {
           macallan18: {
             name: '맥캘란 18년 쉐리 오크',
-            distillery: 'The Macallan (Speyside)',
+            distillery: 'The Macallan',
             abv: '43%',
             cask: 'Oloroso Sherry Seasoned European Oak',
             domesticPriceKrw: 540000,
+            taiwanPriceKrw: 0,
             foreignPriceKrw: 470000,
+            dutyFreePriceKrw: 0,
             description: '스페이사이드의 대표 럭셔리 싱글몰트로, 스페인 헤레스산 올로로소 쉐리 오크 캐스크에서 18년간 숙성해 진한 건과일과 다크 초콜릿, 정향 스파이스가 층층이 어우러집니다.',
             nose: '말린 무화과, 오렌지 껍질, 토피, 정향',
             palate: '농후한 쉐리 단맛, 다크 초콜릿, 구운 오크, 생강',
@@ -1025,11 +1019,13 @@
           },
           glendronach18: {
             name: '글렌드로낙 18년 알라다이스',
-            distillery: 'Glendronach (Highland)',
+            distillery: 'Glendronach',
             abv: '46%',
             cask: '100% Oloroso Sherry Cask',
             domesticPriceKrw: 380000,
+            taiwanPriceKrw: 0,
             foreignPriceKrw: 310000,
+            dutyFreePriceKrw: 0,
             description: '하이랜드 전통 쉐리 몬스터로 불리며, 100% 올로로소 쉐리 캐스크에서 숙성해 묵직한 퍼지·에스프레소·건자두의 깊은 풍미를 보여줍니다.',
             nose: '퍼지, 머스코바도 설탕, 건자두, 오렌지 마말레이드',
             palate: '에스프레소, 다크 쉐리, 호두, 시나몬, 가죽',
@@ -1038,11 +1034,13 @@
           },
           ardbeg10: {
             name: '아드벡 10년',
-            distillery: 'Ardbeg (Islay)',
+            distillery: 'Ardbeg',
             abv: '46%',
             cask: 'Ex-Bourbon Cask (Non-chill filtered)',
             domesticPriceKrw: 98000,
+            taiwanPriceKrw: 0,
             foreignPriceKrw: 76000,
+            dutyFreePriceKrw: 0,
             description: '아일레이 남부 해안의 대표적인 피트 싱글몰트입니다. 강렬한 모닥불 연기와 요오드 향 속에 의외의 라임·바닐라 단맛이 선명하게 살아있어 밸런스가 뛰어납니다.',
             nose: '캠프파이어 연기, 레몬 라임, 바닷소금, 블랙페퍼',
             palate: '피트 스모크, 바닐라, 에스프레소, 감귤류 산미',
@@ -1051,11 +1049,13 @@
           },
           yamazaki12: {
             name: '야마자키 12년',
-            distillery: 'Yamazaki (Japan)',
+            distillery: 'Yamazaki',
             abv: '43%',
             cask: 'American, Spanish & Mizunara Oak',
             domesticPriceKrw: 310000,
+            taiwanPriceKrw: 0,
             foreignPriceKrw: 245000,
+            dutyFreePriceKrw: 0,
             description: '일본 최초의 몰트 증류소 야마자키의 상징적인 싱글몰트입니다. 아메리칸·스패니쉬·미즈나라(일본 물참나무) 오크 원액을 정교하게 블렌딩해 복숭아와 꿀, 백단향이 우아하게 조화를 이룹니다.',
             nose: '복숭아, 감, 설탕에 절인 오렌지, 백단향',
             palate: '코코넛, 크랜베리, 버터, 꿀, 은은한 오크',
@@ -1065,12 +1065,12 @@
         };
 
         var EXTRA_PRICES = [
-          { kw: ['히비키', 'hibiki'], domesticPriceKrw: 210000, foreignPriceKrw: 165000, distillery: 'Suntory (Japan)', abv: '43%', description: '일본의 사계절을 담은 블렌디드 위스키로, 장미·리치·꿀과 은은한 미즈나라 향이 부드럽게 펼쳐집니다.' },
-          { kw: ['발베니 12', 'balvenie 12'], domesticPriceKrw: 118000, foreignPriceKrw: 92000, distillery: 'Balvenie (Speyside)', abv: '40%', description: '버번 오크와 올로로소 쉐리 캐스크에서 두 번 숙성한 더블우드로, 꿀과 바닐라, 은은한 시나몬이 돋보입니다.' },
-          { kw: ['글렌피딕 15', 'glenfiddich 15'], domesticPriceKrw: 115000, foreignPriceKrw: 90000, distillery: 'Glenfiddich (Speyside)', abv: '40%', description: '솔레라 시스템을 적용해 부드럽고 일관된 꿀·건과일·스파이스 밸런스를 구현한 인기 싱글몰트입니다.' },
-          { kw: ['라프로익 10', 'laphroaig 10'], domesticPriceKrw: 92000, foreignPriceKrw: 70000, distillery: 'Laphroaig (Islay)', abv: '40%', description: '강렬한 약품·요오드 피트와 해조류 풍미가 특징인 개성 강한 아일레이 클래식입니다.' },
-          { kw: ['글렌알라키 15', 'glenallachie 15'], domesticPriceKrw: 175000, foreignPriceKrw: 145000, distillery: 'GlenAllachie (Speyside)', abv: '46%', description: 'PX 및 올로로소 쉐리 캐스크 숙성으로 다크 초콜릿과 건포도, 꿀 풍미가 진하게 살아있습니다.' },
-          { kw: ['스프링뱅크 10', 'springbank 10'], domesticPriceKrw: 185000, foreignPriceKrw: 135000, distillery: 'Springbank (Campbeltown)', abv: '46%', description: '캠벨타운 특유의 약한 피트, 짠기, 미네랄과 과일 단맛이 복합적으로 어우러진 매니아 선호 보틀입니다.' }
+          { kw: ['히비키', 'hibiki'], domesticPriceKrw: 210000, foreignPriceKrw: 165000, distillery: 'Suntory', abv: '43%', description: '일본의 사계절을 담은 블렌디드 위스키로, 장미·리치·꿀과 은은한 미즈나라 향이 부드럽게 펼쳐집니다.' },
+          { kw: ['발베니 12', 'balvenie 12'], domesticPriceKrw: 118000, foreignPriceKrw: 92000, distillery: 'The Balvenie', abv: '40%', description: '버번 오크와 올로로소 쉐리 캐스크에서 두 번 숙성한 더블우드로, 꿀과 바닐라, 은은한 시나몬이 돋보입니다.' },
+          { kw: ['글렌피딕 15', 'glenfiddich 15'], domesticPriceKrw: 115000, foreignPriceKrw: 90000, distillery: 'Glenfiddich', abv: '40%', description: '솔레라 시스템을 적용해 부드럽고 일관된 꿀·건과일·스파이스 밸런스를 구현한 인기 싱글몰트입니다.' },
+          { kw: ['라프로익 10', 'laphroaig 10'], domesticPriceKrw: 92000, foreignPriceKrw: 70000, distillery: 'Laphroaig', abv: '40%', description: '강렬한 약품·요오드 피트와 해조류 풍미가 특징인 개성 강한 아일레이 클래식입니다.' },
+          { kw: ['글렌알라키 15', 'glenallachie 15'], domesticPriceKrw: 175000, foreignPriceKrw: 145000, distillery: 'GlenAllachie', abv: '46%', description: 'PX 및 올로로소 쉐리 캐스크 숙성으로 다크 초콜릿과 건포도, 꿀 풍미가 진하게 살아있습니다.' },
+          { kw: ['스프링뱅크 10', 'springbank 10'], domesticPriceKrw: 185000, foreignPriceKrw: 135000, distillery: 'Springbank', abv: '46%', description: '캠벨타운 특유의 약한 피트, 짠기, 미네랄과 과일 단맛이 복합적으로 어우러진 매니아 선호 보틀입니다.' }
         ];
 
         /* ---------- Utilities ---------- */
@@ -1098,6 +1098,7 @@
           return s.indexOf('카발란') !== -1 || s.indexOf('kavalan') !== -1;
         }
 
+        /* 4-tier priority estimation rule */
         function pickEstimatedPriceByRule(item) {
           if (!item) return { price: 0, basis: '미입력' };
           var dom = parseKrwNumber(item.domesticPriceKrw);
@@ -1120,17 +1121,6 @@
           var rule = pickEstimatedPriceByRule(item);
           if (rule.price > 0) return rule.price;
           return parseKrwNumber(item.purchasePrice || item.price);
-        }
-
-        function getUnitPrice(item) {
-          if (!item) return 0;
-          var est = parseKrwNumber(item.estimatedPriceKrw);
-          if (est > 0) return est;
-          var d = parseKrwNumber(item.domesticPriceKrw);
-          var f = parseKrwNumber(item.foreignPriceKrw);
-          var p = parseKrwNumber(item.purchasePrice || item.price);
-          if (d > 0 && f > 0) return Math.min(d, f);
-          return d || f || p || 0;
         }
 
         function normalizeDistillery(item) {
@@ -1163,7 +1153,9 @@
                   distillery: ep.distillery,
                   abv: ep.abv,
                   domesticPriceKrw: ep.domesticPriceKrw,
+                  taiwanPriceKrw: 0,
                   foreignPriceKrw: ep.foreignPriceKrw,
+                  dutyFreePriceKrw: 0,
                   description: ep.description
                 };
               }
@@ -1197,6 +1189,7 @@
         }
         function safeClearAll() {
           safeRemoveItem(KEYS.CELLARS);
+          safeRemoveItem(KEYS.DISTILLERIES);
           safeRemoveItem('dram_archive_meetings_v1');
           safeRemoveItem(KEYS.API_KEY);
           safeRemoveItem(KEYS.API_MODEL);
@@ -1212,7 +1205,7 @@
           return m;
         }
 
-        /* ---------- Legacy Migration & Empty Initial State ---------- */
+        /* ---------- Legacy Migration & Initial State ---------- */
         getSavedModel();
         var rawCellars = safeReadJson(KEYS.CELLARS, []);
         if (!Array.isArray(rawCellars)) rawCellars = [];
@@ -1230,33 +1223,55 @@
         var distilleries = Array.isArray(rawDistilleries)
           ? rawDistilleries.map(function (d) { return String(d || '').trim(); }).filter(Boolean)
           : [];
+
         function saveDistilleries() {
           var seen = {};
           distilleries = distilleries.map(function (d) { return String(d || '').trim(); }).filter(function (d) {
-            if (!d || seen[d]) return false;
-            seen[d] = true;
+            if (!d) return false;
+            var low = d.toLowerCase();
+            if (seen[low]) return false;
+            seen[low] = true;
             return true;
           }).sort(function (a, b) { return a.localeCompare(b, 'ko'); });
           safeWriteJson(KEYS.DISTILLERIES, distilleries);
         }
+
+        function ensureDistilleryInManaged(name) {
+          var clean = String(name || '').trim();
+          if (!clean || clean === '기타 / 미분류') return;
+          var low = clean.toLowerCase();
+          var exists = distilleries.some(function (d) { return String(d).trim().toLowerCase() === low; });
+          if (!exists) {
+            distilleries.push(clean);
+            saveDistilleries();
+          }
+        }
+
         function getAllKnownDistilleries() {
-          var set = {};
-          distilleries.forEach(function (d) { if (d) set[d] = true; });
+          var map = {};
+          distilleries.forEach(function (d) {
+            var clean = String(d || '').trim();
+            if (clean && !map[clean.toLowerCase()]) map[clean.toLowerCase()] = clean;
+          });
           cellars.forEach(function (b) {
             var dk = normalizeDistillery(b);
-            if (dk && dk !== '기타 / 미분류') set[dk] = true;
+            if (dk && dk !== '기타 / 미분류' && !map[dk.toLowerCase()]) {
+              map[dk.toLowerCase()] = dk;
+            }
           });
-          return Object.keys(set).sort(function (a, b) { return a.localeCompare(b, 'ko'); });
+          return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return a.localeCompare(b, 'ko'); });
         }
+
         function getDistilleryCounts() {
           var map = {};
           cellars.forEach(function (b) {
             var q = Math.max(1, Number(b.qty) || 1);
-            var dk = normalizeDistillery(b);
+            var dk = normalizeDistillery(b).toLowerCase();
             map[dk] = (map[dk] || 0) + q;
           });
           return map;
         }
+
         function syncDistilleryPickerControls() {
           var allNames = getAllKnownDistilleries();
           var dl = $('distilleryDatalist');
@@ -1265,29 +1280,31 @@
           }
           var sel = $('editDistillerySelect');
           if (sel) {
-            var curVal = ($('editDistillery') && $('editDistillery').value) ? $('editDistillery').value.trim() : '';
-            sel.innerHTML = '<option value="">목록에서 선택...</option>' +
+            var curVal = ($('editDistillery') && $('editDistillery').value) ? $('editDistillery').value.trim().toLowerCase() : '';
+            sel.innerHTML = '<option value="">목록에서 빠른 선택...</option>' +
               allNames.map(function (d) {
-                return '<option value="' + esc(d) + '"' + (curVal === d ? ' selected' : '') + '>' + esc(d) + '</option>';
+                var selected = curVal && d.toLowerCase() === curVal ? ' selected' : '';
+                return '<option value="' + esc(d) + '"' + selected + '>' + esc(d) + '</option>';
               }).join('');
           }
         }
+
         function renderDistilleryModal() {
           var wrap = $('distListWrap');
           if (!wrap) return;
           var counts = getDistilleryCounts();
-          var list = distilleries.slice();
-          $('distListCount').textContent = '관리 목록 ' + list.length + '개';
+          var list = getAllKnownDistilleries();
+          $('distListCount').textContent = '총 ' + list.length + '개 증류소';
           if (!list.length) {
             wrap.innerHTML = '<div class="empty-state" style="padding:20px; font-size:0.84rem;">등록된 증류소가 없습니다. 위에서 추가하거나 [보틀에서 자동 불러오기]를 눌러보세요.</div>';
             return;
           }
           wrap.innerHTML = list.map(function (name, idx) {
-            var cnt = counts[name] || 0;
+            var cnt = counts[name.toLowerCase()] || 0;
             return '<div class="card-soft" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px 12px;">' +
-              '<input class="input" type="text" data-dist-input="' + idx + '" value="' + esc(name) + '" style="flex:1; min-width:150px; padding:7px 10px; font-size:0.84rem;" />' +
+              '<input class="input" type="text" data-dist-input="' + idx + '" value="' + esc(name) + '" style="flex:1; min-width:140px; padding:7px 10px; font-size:0.84rem;" />' +
               '<span class="v-badge" style="flex-shrink:0;">' + cnt + '병</span>' +
-              '<button type="button" class="btn btn-soft btn-xs" data-action="dist-rename" data-idx="' + idx + '" data-old="' + esc(name) + '">이름 변경</button>' +
+              '<button type="button" class="btn btn-soft btn-xs" data-action="dist-rename" data-idx="' + idx + '" data-old="' + esc(name) + '">저장</button>' +
               '<button type="button" class="btn btn-danger btn-xs" data-action="dist-delete" data-old="' + esc(name) + '">삭제</button>' +
             '</div>';
           }).join('');
@@ -1336,7 +1353,7 @@
           if (el) el.classList.remove('is-open');
         }
 
-        /* ---------- Gemini API Helper with Auto-Discovery & 404 Retry ---------- */
+        /* ---------- Gemini API Helper ---------- */
         function extractJson(text) {
           var cleaned = String(text || '').replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
           var start = cleaned.indexOf('[');
@@ -1757,6 +1774,7 @@
             var p = parseKrwNumber(r.estimatedPriceKrw) || rule.price;
             var dist = String(r.distillery || '').trim();
             if (!dist && r.spec) dist = String(r.spec).split('/')[0].trim();
+            ensureDistilleryInManaged(dist);
             return {
               id: uid('c'),
               name: String(r.name).trim(),
@@ -2116,7 +2134,7 @@
           if (!b) return;
           $('editBottleId').value = b.id;
           $('editName').value = b.name || '';
-          $('editDistillery').value = b.distillery || '';
+          $('editDistillery').value = (b.distillery || '').trim();
           syncDistilleryPickerControls();
           $('editAgeOrYear').value = b.ageOrYear || '';
           $('editQty').value = Math.max(1, Number(b.qty) || 1);
@@ -2130,7 +2148,7 @@
           $('editPriceBasisBadge').textContent = '적용 기준: ' + (b.priceBasis || rule.basis);
           $('editDescription').value = b.description || '';
           $('editNotes').value = b.notes || '';
-          openModal('editBottleModal');
+          openModal('edit-bottle-modal');
         }
 
         function renderCellars() {
@@ -2165,6 +2183,7 @@
           /* Populate Distillery Filter Dropdown */
           var distSelect = $('cellarDistFilter');
           if (distSelect) {
+            var countsLower = getDistilleryCounts();
             var known = getAllKnownDistilleries();
             if (distMap['기타 / 미분류']) known.push('기타 / 미분류');
             if (state.cellarDistFilter && known.indexOf(state.cellarDistFilter) === -1) {
@@ -2172,7 +2191,7 @@
             }
             var opts = '<option value="">전체 증류소 (' + totalQty + '병)</option>' +
               known.map(function (dn) {
-                var cnt = distMap[dn] || 0;
+                var cnt = dn === '기타 / 미분류' ? (distMap[dn] || 0) : (countsLower[dn.toLowerCase()] || 0);
                 return '<option value="' + esc(dn) + '"' + (state.cellarDistFilter === dn ? ' selected' : '') + '>' + esc(dn) + ' (' + cnt + '병)</option>';
               }).join('');
             distSelect.innerHTML = opts;
@@ -2186,7 +2205,7 @@
 
           /* Apply Filters */
           var filtered = cellars.filter(function (b) {
-            if (state.cellarDistFilter && normalizeDistillery(b) !== state.cellarDistFilter) return false;
+            if (state.cellarDistFilter && normalizeDistillery(b).toLowerCase() !== state.cellarDistFilter.toLowerCase()) return false;
             if (state.cellarStatusFilter && b.status !== state.cellarStatusFilter) return false;
             return true;
           });
@@ -2245,11 +2264,11 @@
           setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
         }
 
-        /* ---------- Delegated Click Handler ---------- */
+        /* ---------- Single Delegated Click Handler ---------- */
         document.addEventListener('click', function (e) {
           var btn = e.target.closest('[data-action]');
           if (!btn) {
-            if (e.target.classList && e.target.classList.contains('modal-overlay')) {
+            if (e.target.classList && e.target.classList.contains('modal-backdrop')) {
               e.target.classList.remove('is-open');
             }
             return;
@@ -2266,7 +2285,7 @@
               setBanner('apiTestBanner', '');
               state.resetConfirmApi = false;
               renderResetControl('apiResetWrap', 'resetConfirmApi');
-              openModal('apiModal');
+              openModal('api-modal');
               break;
             case 'open-distillery-modal':
               if ($('distAddInput')) $('distAddInput').value = '';
@@ -2276,25 +2295,23 @@
             case 'dist-add': {
               var newD = ($('distAddInput').value || '').trim();
               if (!newD) { toast('추가할 증류소명을 입력하세요.', true); return; }
-              if (distilleries.indexOf(newD) !== -1) { toast('이미 등록된 증류소입니다.', true); return; }
+              var exists = distilleries.some(function (d) { return d.toLowerCase() === newD.toLowerCase(); });
+              if (exists) { toast('이미 등록된 증류소입니다.', true); return; }
               distilleries.push(newD);
               saveDistilleries();
               $('distAddInput').value = '';
               renderDistilleryModal();
               syncDistilleryPickerControls();
               renderCellars();
-              toast(newD + ' 증류소를 추가했습니다.');
+              toast('"' + newD + '" 증류소를 추가했습니다.');
               break;
             }
             case 'dist-sync-bottles': {
               var beforeCnt = distilleries.length;
               cellars.forEach(function (b) {
                 var dk = normalizeDistillery(b);
-                if (dk && dk !== '기타 / 미분류' && distilleries.indexOf(dk) === -1) {
-                  distilleries.push(dk);
-                }
+                if (dk && dk !== '기타 / 미분류') ensureDistilleryInManaged(dk);
               });
-              saveDistilleries();
               var addedCnt = distilleries.length - beforeCnt;
               renderDistilleryModal();
               syncDistilleryPickerControls();
@@ -2303,33 +2320,50 @@
               break;
             }
             case 'dist-rename': {
-              var oldName = btn.getAttribute('data-old') || '';
+              var oldName = (btn.getAttribute('data-old') || '').trim();
+              var oldLow = oldName.toLowerCase();
               var idx = Number(btn.getAttribute('data-idx'));
               var inp = document.querySelector('input[data-dist-input="' + idx + '"]');
               var nextName = inp ? inp.value.trim() : '';
               if (!nextName) { toast('변경할 증류소명을 입력하세요.', true); return; }
               if (nextName === oldName) { toast('변경된 내용이 없습니다.'); return; }
-              distilleries = distilleries.map(function (d) { return d === oldName ? nextName : d; });
+
+              var foundInList = false;
+              distilleries = distilleries.map(function (d) {
+                if (String(d).trim().toLowerCase() === oldLow) {
+                  foundInList = true;
+                  return nextName;
+                }
+                return d;
+              });
+              if (!foundInList) distilleries.push(nextName);
               saveDistilleries();
+
               var updatedBottles = 0;
               cellars.forEach(function (b) {
-                if (normalizeDistillery(b) === oldName) {
+                var bDist = String(b.distillery || '').trim().toLowerCase();
+                var bNorm = normalizeDistillery(b).toLowerCase();
+                if (bDist === oldLow || bNorm === oldLow) {
                   b.distillery = nextName;
                   b.spec = [nextName, b.ageOrYear].filter(Boolean).join(' / ');
                   updatedBottles++;
                 }
               });
-              if (updatedBottles > 0) safeWriteJson(KEYS.CELLARS, cellars);
-              if (state.cellarDistFilter === oldName) state.cellarDistFilter = nextName;
+              safeWriteJson(KEYS.CELLARS, cellars);
+
+              if (state.cellarDistFilter && state.cellarDistFilter.toLowerCase() === oldLow) {
+                state.cellarDistFilter = nextName;
+              }
               renderDistilleryModal();
               syncDistilleryPickerControls();
               renderCellars();
-              toast('"' + oldName + '" → "' + nextName + '" 변경 완료 (보틀 ' + updatedBottles + '종 반영)');
+              toast('"' + oldName + '" → "' + nextName + '" 저장 완료 (보틀 ' + updatedBottles + '종 반영)');
               break;
             }
             case 'dist-delete': {
-              var delName = btn.getAttribute('data-old') || '';
-              distilleries = distilleries.filter(function (d) { return d !== delName; });
+              var delName = (btn.getAttribute('data-old') || '').trim();
+              var delLow = delName.toLowerCase();
+              distilleries = distilleries.filter(function (d) { return String(d).trim().toLowerCase() !== delLow; });
               saveDistilleries();
               renderDistilleryModal();
               syncDistilleryPickerControls();
@@ -2391,10 +2425,13 @@
             case 'reset-confirm':
               safeClearAll();
               cellars = [];
+              distilleries = [];
               state.batchRows = [];
               state.batchPhotos = [];
               state.searchResult = null;
               state.searchLabelDataUrl = '';
+              state.cellarDistFilter = '';
+              state.cellarStatusFilter = '';
               state.resetConfirmCellar = false;
               state.resetConfirmApi = false;
               if ($('apiKeyInput')) $('apiKeyInput').value = '';
@@ -2447,6 +2484,7 @@
               var nm = r && r.name ? r.name : ($('searchName').value || '').trim();
               if (!nm) { toast('저장할 위스키를 먼저 검색하거나 입력하세요.', true); return; }
               var dist = r && r.distillery ? r.distillery : ($('searchDistillery').value || '').trim();
+              ensureDistilleryInManaged(dist);
               var sp = r ? [r.distillery, r.abv].filter(Boolean).join(' / ') : dist;
               var rule = r ? pickEstimatedPriceByRule(r) : { price: 0, basis: '미입력' };
               cellars.unshift({
@@ -2595,27 +2633,27 @@
             case 'edit-bottle-save': {
               var eid = $('editBottleId').value;
               var targetBottle = cellars.find(function (c) { return c.id === eid; });
-              if (!targetBottle) { closeModal('editBottleModal'); return; }
+              if (!targetBottle) { closeModal('edit-bottle-modal'); return; }
               var newName = ($('editName').value || '').trim();
               if (!newName) { toast('위스키명을 입력하세요.', true); return; }
+
+              var newDist = ($('editDistillery').value || '').trim();
+              var newAge = ($('editAgeOrYear').value || '').trim();
               var newDom = parseKrwNumber($('editDomesticPrice').value);
               var newTw = parseKrwNumber($('editTaiwanPrice').value);
               var newFrn = parseKrwNumber($('editForeignPrice').value);
               var newDf = parseKrwNumber($('editDutyFreePrice').value);
               var newEst = parseKrwNumber($('editEstimatedPrice').value);
+
               var saveRule = pickEstimatedPriceByRule({
                 name: newName,
-                distillery: $('editDistillery').value,
+                distillery: newDist,
                 domesticPriceKrw: newDom,
                 taiwanPriceKrw: newTw,
                 foreignPriceKrw: newFrn,
                 dutyFreePriceKrw: newDf
               });
-              if (!newEst && saveRule.price > 0) {
-                newEst = saveRule.price;
-              }
-              var newDist = ($('editDistillery').value || '').trim();
-              var newAge = ($('editAgeOrYear').value || '').trim();
+              if (!newEst && saveRule.price > 0) newEst = saveRule.price;
 
               targetBottle.name = newName;
               targetBottle.distillery = newDist;
@@ -2634,11 +2672,13 @@
               targetBottle.description = ($('editDescription').value || '').trim();
               targetBottle.notes = ($('editNotes').value || '').trim();
 
+              ensureDistilleryInManaged(newDist);
               safeWriteJson(KEYS.CELLARS, cellars);
               updateHeader();
+              syncDistilleryPickerControls();
               renderCellars();
-              closeModal('editBottleModal');
-              toast(newName + ' 정보를 수정했습니다.');
+              closeModal('edit-bottle-modal');
+              toast('수정 내용이 저장되었습니다.');
               break;
             }
             case 'cycle-status': {
@@ -2680,7 +2720,7 @@
               downloadFile(JSON.stringify(cellars, null, 2), 'my_whisky_cellars.json', 'application/json');
               break;
             case 'export-csv': {
-              var csv = ['위스키명,증류소,숙성/빈티지,스펙,설명,메모,수량,상태,보관함,국내추정가,해외추정가,최종추정가'];
+              var csv = ['위스키명,증류소,숙성/빈티지,스펙,설명,메모,수량,상태,보관함,국내판매가,대만판매가,해외판매가,면세가,최종추정가'];
               cellars.forEach(function (c) {
                 csv.push([
                   c.name,
@@ -2693,7 +2733,9 @@
                   c.status,
                   DEFAULT_VAULT,
                   parseKrwNumber(c.domesticPriceKrw),
+                  parseKrwNumber(c.taiwanPriceKrw),
                   parseKrwNumber(c.foreignPriceKrw),
+                  parseKrwNumber(c.dutyFreePriceKrw),
                   getUnitPrice(c)
                 ].map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(','));
               });
@@ -2763,20 +2805,25 @@
                   var norm = arr.filter(function (x) { return x && x.name; }).map(function (x) {
                     var p = getUnitPrice(x);
                     var st = x.status === '완음' ? '바틀킬' : x.status;
+                    var dist = String(x.distillery || '').trim();
+                    ensureDistilleryInManaged(dist);
                     return {
                       id: uid('c'),
                       name: String(x.name),
-                      distillery: String(x.distillery || '').trim(),
+                      distillery: dist,
                       ageOrYear: String(x.ageOrYear || '').trim(),
-                      spec: String(x.spec || x.distillery || ''),
+                      spec: String(x.spec || dist || ''),
                       description: String(x.description || ''),
                       notes: String(x.notes || ''),
                       qty: Math.max(1, Number(x.qty) || 1),
                       status: STATUS_CYCLE.indexOf(st) !== -1 ? st : '미개봉',
                       vault: DEFAULT_VAULT,
-                      domesticPriceKrw: parseKrwNumber(x.domesticPriceKrw) || p,
+                      domesticPriceKrw: parseKrwNumber(x.domesticPriceKrw),
+                      taiwanPriceKrw: parseKrwNumber(x.taiwanPriceKrw),
                       foreignPriceKrw: parseKrwNumber(x.foreignPriceKrw),
+                      dutyFreePriceKrw: parseKrwNumber(x.dutyFreePriceKrw),
                       estimatedPriceKrw: p,
+                      priceBasis: x.priceBasis || pickEstimatedPriceByRule(x).basis,
                       purchasePrice: p,
                       price: p
                     };
@@ -2822,22 +2869,6 @@
                 row.estimatedPriceKrw = parseKrwNumber(t.value);
                 row.priceBasis = '직접 입력';
               } else row[bf] = t.value;
-              updateBatchSummary();
-            }
-          }
-        });
-
-        /* ---------- Delegated Input Events ---------- */
-        document.addEventListener('input', function (e) {
-          var t = e.target;
-          var bf = t.getAttribute('data-bf');
-          if (bf === 'name' || bf === 'spec' || bf === 'qty' || bf === 'domesticPriceKrw') {
-            var tr = t.closest('tr[data-row-id]');
-            var row = tr && state.batchRows.find(function (x) { return x.id === tr.getAttribute('data-row-id'); });
-            if (row) {
-              if (bf === 'qty') row.qty = Math.max(1, Number(t.value) || 1);
-              else if (bf === 'domesticPriceKrw') row.domesticPriceKrw = parseKrwNumber(t.value);
-              else row[bf] = t.value;
               updateBatchSummary();
             }
           }
